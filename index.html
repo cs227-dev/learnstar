@@ -1,0 +1,1193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LearnStar ⭐ KS2 Learning Adventure</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Nunito',sans-serif;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);min-height:100vh;color:#333}
+.screen{display:none}
+.screen.active{display:block}
+.container{max-width:800px;margin:0 auto;padding:20px}
+
+/* Header */
+.header{text-align:center;padding:30px 0 15px;color:white}
+.header h1{font-size:2.6em;font-weight:900;text-shadow:2px 3px 6px rgba(0,0,0,0.25);letter-spacing:-1px}
+.header p{font-size:1.1em;opacity:0.9;margin-top:6px}
+.logo-star{display:inline-block;animation:spin 4s linear infinite}
+@keyframes spin{0%,90%{transform:rotate(0deg)}95%{transform:rotate(20deg)}100%{transform:rotate(0deg)}}
+
+/* Cards */
+.card{background:white;border-radius:22px;padding:28px;margin:16px 0;box-shadow:0 12px 35px rgba(0,0,0,0.15)}
+
+/* Buttons */
+.btn{display:inline-block;padding:13px 28px;border:none;border-radius:50px;font-family:'Nunito',sans-serif;font-size:1.05em;font-weight:700;cursor:pointer;transition:all 0.25s ease;text-decoration:none}
+.btn:hover{transform:translateY(-2px)}
+.btn-primary{background:linear-gradient(135deg,#f6d365,#fda085);color:white;box-shadow:0 4px 15px rgba(253,160,133,0.45)}
+.btn-primary:hover{box-shadow:0 7px 20px rgba(253,160,133,0.65)}
+.btn-secondary{background:rgba(255,255,255,0.25);color:white;border:2px solid rgba(255,255,255,0.5)}
+.btn-secondary:hover{background:rgba(255,255,255,0.4)}
+.btn-success{background:linear-gradient(135deg,#43e97b,#38f9d7);color:white;box-shadow:0 4px 15px rgba(67,233,123,0.4)}
+.btn-english{background:linear-gradient(135deg,#f093fb,#f5576c);color:white;box-shadow:0 4px 15px rgba(240,147,251,0.4)}
+.btn-white{background:white;color:#764ba2;border:2px solid #764ba2}
+
+/* Forms */
+.form-group{margin:14px 0}
+.form-group label{display:block;font-weight:800;margin-bottom:7px;color:#555;font-size:0.95em}
+.form-group input{width:100%;padding:13px 16px;border:2.5px solid #e0e0e0;border-radius:14px;font-family:'Nunito',sans-serif;font-size:1em;font-weight:600;transition:border-color 0.3s,box-shadow 0.3s;background:#fafafa}
+.form-group input:focus{outline:none;border-color:#764ba2;box-shadow:0 0 0 3px rgba(118,75,162,0.12);background:white}
+
+/* Nav bar */
+.nav{display:flex;justify-content:space-between;align-items:center;padding:14px 0;color:white}
+.nav-user{font-weight:800;font-size:1.1em}
+
+/* Session badges */
+.question-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.q-badge{background:linear-gradient(135deg,#667eea,#764ba2);color:white;padding:6px 18px;border-radius:50px;font-weight:800;font-size:1em}
+.subject-badge{padding:7px 18px;border-radius:50px;font-weight:700;font-size:0.88em}
+.badge-maths{background:#fff3cd;color:#856404;border:2px solid #ffc107}
+.badge-english{background:#d1ecf1;color:#0c5460;border:2px solid #17a2b8}
+
+/* Question */
+.question-text{font-size:1.25em;font-weight:700;color:#2c2c2c;margin:18px 0;line-height:1.6}
+.hint-box{background:#f0e8ff;border-left:4px solid #764ba2;padding:12px 16px;border-radius:0 12px 12px 0;color:#5a3e8a;font-size:0.95em;font-weight:600;margin:10px 0;animation:fadeIn 0.3s ease}
+.passage-box{background:#f8f9ff;border-radius:14px;padding:20px;font-size:1em;line-height:1.85;margin:14px 0;border:2px solid #dee4ff;color:#2c2c2c}
+.passage-title{font-weight:900;color:#764ba2;font-size:1.05em;margin-bottom:10px;display:block}
+
+/* Multiple choice */
+.options-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin:18px 0}
+.opt-btn{padding:14px 12px;border:3px solid #e0e0e0;border-radius:14px;font-family:'Nunito',sans-serif;font-size:1.05em;font-weight:700;cursor:pointer;transition:all 0.2s;background:white;text-align:center;line-height:1.3}
+.opt-btn:hover:not(:disabled){border-color:#764ba2;background:#f5f0ff;transform:translateY(-1px)}
+.opt-btn.selected{border-color:#764ba2;background:#f0e8ff}
+.opt-btn.reveal-correct{border-color:#28a745 !important;background:#d4edda !important;color:#155724 !important}
+.opt-btn.reveal-wrong{border-color:#dc3545 !important;background:#f8d7da !important;color:#721c24 !important}
+.opt-btn:disabled{cursor:default}
+
+/* Text input */
+.answer-input{width:100%;padding:14px 18px;font-size:1.2em;font-weight:700;border:3px solid #e0e0e0;border-radius:14px;font-family:'Nunito',sans-serif;transition:border-color 0.3s;margin:10px 0}
+.answer-input:focus{outline:none;border-color:#764ba2;box-shadow:0 0 0 3px rgba(118,75,162,0.12)}
+.answer-input:disabled{background:#f5f5f5;color:#888}
+
+/* Feedback */
+.feedback-box{border-radius:16px;padding:20px;margin:18px 0;animation:slideDown 0.35s ease}
+.fb-correct{background:linear-gradient(135deg,#d4edda,#c3e6cb);border:2.5px solid #28a745}
+.fb-incorrect{background:linear-gradient(135deg,#fff8e1,#fff3cd);border:2.5px solid #ffc107}
+.fb-icon{font-size:1.8em;margin-bottom:6px}
+.fb-title{font-size:1.15em;font-weight:900;margin-bottom:7px;color:#222}
+.fb-body{font-size:0.97em;line-height:1.65;color:#444}
+.correct-answer-line{margin-top:11px;font-weight:800;color:#444;font-size:0.95em}
+.correct-answer-line span{color:#28a745}
+
+@keyframes slideDown{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+
+/* Progress bar */
+.progress-wrap{background:rgba(255,255,255,0.25);border-radius:50px;height:11px;margin:8px 0}
+.progress-fill{background:linear-gradient(90deg,#fda085,#f6d365);height:100%;border-radius:50px;transition:width 0.5s cubic-bezier(.4,0,.2,1)}
+
+/* Stats */
+.stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:18px 0}
+.stat-card{background:linear-gradient(135deg,#f5f7fa,#e4e9f5);border-radius:16px;padding:18px;text-align:center}
+.stat-number{font-size:2.1em;font-weight:900;color:#764ba2}
+.stat-label{font-size:0.8em;color:#666;margin-top:4px;font-weight:700}
+
+/* Session chooser */
+.session-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin:16px 0}
+.session-btn{padding:20px 8px;border:none;border-radius:18px;font-family:'Nunito',sans-serif;font-size:0.97em;font-weight:800;cursor:pointer;transition:all 0.25s;color:white;line-height:1.5}
+.session-btn:hover{transform:translateY(-3px);box-shadow:0 8px 25px rgba(0,0,0,0.2)}
+.session-btn small{font-weight:600;font-size:0.82em;opacity:0.9}
+
+/* Results */
+.result-item{border-radius:13px;padding:14px;margin:9px 0;border:2px solid transparent}
+.result-correct-row{background:#f0fff4;border-color:#28a745}
+.result-incorrect-row{background:#fffdf0;border-color:#ffc107}
+
+/* Achievements */
+.achievement-chip{display:inline-flex;align-items:center;gap:9px;background:#f8f0ff;border-radius:50px;padding:8px 16px;margin:4px;border:2px solid #e8d5ff}
+.achievement-name{font-weight:800;font-size:0.88em;color:#764ba2}
+.achievement-desc{font-size:0.74em;color:#888}
+
+/* History table */
+.hist-table{width:100%;border-collapse:collapse;font-size:0.93em}
+.hist-table th,.hist-table td{padding:11px 12px;text-align:left;border-bottom:1px solid #f0f0f0}
+.hist-table th{font-weight:900;color:#764ba2;background:#f8f0ff;font-size:0.88em;text-transform:uppercase;letter-spacing:0.5px}
+.hist-table tr:last-child td{border-bottom:none}
+.score-pill{display:inline-block;padding:3px 12px;border-radius:50px;font-weight:800;font-size:0.88em}
+.score-high{background:#d4edda;color:#155724}
+.score-mid{background:#fff3cd;color:#856404}
+.score-low{background:#f8d7da;color:#721c24}
+
+/* Toast */
+.toast{position:fixed;bottom:28px;right:28px;background:#333;color:white;padding:14px 24px;border-radius:14px;font-weight:700;z-index:9999;animation:toastPop 0.3s ease;box-shadow:0 6px 20px rgba(0,0,0,0.3)}
+@keyframes toastPop{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:translateY(0)}}
+
+/* Stars */
+.stars-big{font-size:2.4em;text-align:center;margin:8px 0}
+.big-score{font-size:3.2em;font-weight:900;color:#764ba2;text-align:center;line-height:1}
+
+/* Action row */
+.action-row{display:flex;gap:12px;margin-top:20px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+
+/* Messages */
+.msg-error{color:#dc3545;font-weight:700;margin:8px 0;font-size:0.95em}
+.msg-success{color:#28a745;font-weight:700;margin:8px 0;font-size:0.95em}
+
+/* Divider */
+.divider{height:1px;background:linear-gradient(90deg,transparent,#e0e0e0,transparent);margin:18px 0}
+
+/* Reset-questions notice */
+.reset-notice{background:#fff3cd;border-radius:12px;padding:12px 16px;font-size:0.88em;color:#856404;font-weight:600;margin:10px 0}
+
+@media(max-width:600px){
+  .options-grid{grid-template-columns:1fr}
+  .stats-grid{grid-template-columns:1fr 1fr}
+  .session-grid{grid-template-columns:1fr}
+  .header h1{font-size:2em}
+  .action-row{flex-direction:column}
+  .action-row .btn{width:100%;text-align:center}
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════ AUTH ══ -->
+<div id="screen-auth" class="screen active">
+  <div class="container">
+    <div class="header">
+      <h1><span class="logo-star">⭐</span> LearnStar</h1>
+      <p>Your KS2 Maths &amp; English Adventure!</p>
+    </div>
+
+    <div id="login-card" class="card">
+      <h2 style="color:#764ba2;font-size:1.6em;font-weight:900">Welcome Back! 👋</h2>
+      <p style="color:#888;margin:6px 0 20px">Log in to continue your learning journey</p>
+      <div class="form-group"><label>Your Name</label><input id="login-name" type="text" placeholder="Enter your name" autocomplete="username"></div>
+      <div class="form-group"><label>Password</label><input id="login-pass" type="password" placeholder="Enter your password" autocomplete="current-password"></div>
+      <div id="login-err" class="msg-error" style="display:none"></div>
+      <button class="btn btn-primary" onclick="doLogin()" style="width:100%;margin-top:8px;padding:15px">Log In 🚀</button>
+      <p style="text-align:center;margin-top:18px;color:#999;font-size:0.95em">New here? <a href="#" onclick="switchToRegister()" style="color:#764ba2;font-weight:800">Create a free account!</a></p>
+    </div>
+
+    <div id="register-card" class="card" style="display:none">
+      <h2 style="color:#764ba2;font-size:1.6em;font-weight:900">Join LearnStar! 🌟</h2>
+      <p style="color:#888;margin:6px 0 20px">Create your account to start learning</p>
+      <div class="form-group"><label>Your Name</label><input id="reg-name" type="text" placeholder="What's your name?" autocomplete="username"></div>
+      <div class="form-group"><label>Create a Password</label><input id="reg-pass" type="password" placeholder="Make it memorable!" autocomplete="new-password"></div>
+      <div class="form-group"><label>Confirm Password</label><input id="reg-pass2" type="password" placeholder="Type it again" autocomplete="new-password"></div>
+      <div id="reg-err" class="msg-error" style="display:none"></div>
+      <div id="reg-ok" class="msg-success" style="display:none"></div>
+      <button class="btn btn-primary" onclick="doRegister()" style="width:100%;margin-top:8px;padding:15px">Start My Adventure! ⭐</button>
+      <p style="text-align:center;margin-top:18px;color:#999;font-size:0.95em">Already have an account? <a href="#" onclick="switchToLogin()" style="color:#764ba2;font-weight:800">Log in!</a></p>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════ DASHBOARD ══ -->
+<div id="screen-dashboard" class="screen">
+  <div class="container">
+    <div class="nav">
+      <div class="nav-user">⭐ Hi, <span id="dash-name"></span>!</div>
+      <button class="btn btn-secondary" onclick="doLogout()" style="padding:8px 20px;font-size:0.9em">Logout</button>
+    </div>
+
+    <div class="card">
+      <h2 style="color:#764ba2;font-size:1.7em;font-weight:900">Your Dashboard 🏆</h2>
+      <p style="color:#888;margin-bottom:18px">Ready for today's challenge?</p>
+
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-number" id="stat-sessions">0</div><div class="stat-label">Sessions Done</div></div>
+        <div class="stat-card"><div class="stat-number" id="stat-correct">0</div><div class="stat-label">Correct Answers</div></div>
+        <div class="stat-card"><div class="stat-number" id="stat-avg">0%</div><div class="stat-label">Average Score</div></div>
+      </div>
+
+      <div class="divider"></div>
+
+      <h3 style="color:#764ba2;font-weight:900;margin-bottom:12px">Choose Your Session Type:</h3>
+      <div class="session-grid">
+        <button class="session-btn" onclick="startSession('mixed')" style="background:linear-gradient(135deg,#667eea,#764ba2)">
+          🔀 Mixed<br><small>Maths + English</small>
+        </button>
+        <button class="session-btn" onclick="startSession('maths')" style="background:linear-gradient(135deg,#f6d365,#fda085)">
+          🔢 Maths<br><small>Numbers &amp; More</small>
+        </button>
+        <button class="session-btn" onclick="startSession('english')" style="background:linear-gradient(135deg,#f093fb,#f5576c)">
+          📚 English<br><small>Grammar &amp; Reading</small>
+        </button>
+      </div>
+    </div>
+
+    <div class="card" id="history-card" style="display:none">
+      <h3 style="color:#764ba2;font-weight:900;margin-bottom:14px">📈 Recent Sessions</h3>
+      <div id="history-list"></div>
+    </div>
+
+    <div class="card">
+      <h3 style="color:#764ba2;font-weight:900;margin-bottom:14px">🏅 Your Achievements</h3>
+      <div id="achievements-list"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════ SESSION ══ -->
+<div id="screen-session" class="screen">
+  <div class="container">
+    <div class="nav">
+      <div style="font-weight:800" id="session-label">📚 Session</div>
+      <div style="font-weight:700" id="session-score">Score: 0/0</div>
+    </div>
+    <div style="padding:0 0 14px">
+      <div style="color:rgba(255,255,255,0.85);font-size:0.9em;margin-bottom:5px">Question <span id="q-num-display">1</span> of 10</div>
+      <div class="progress-wrap"><div class="progress-fill" id="session-bar" style="width:10%"></div></div>
+    </div>
+
+    <div class="card">
+      <div class="question-header">
+        <span class="q-badge" id="q-badge">Q1</span>
+        <span class="subject-badge" id="q-subj-badge">Maths</span>
+      </div>
+
+      <div class="question-text" id="q-text"></div>
+      <div id="q-hint" class="hint-box" style="display:none"></div>
+      <div id="q-passage" class="passage-box" style="display:none"></div>
+      <div id="q-options" class="options-grid" style="display:none"></div>
+      <div id="q-input-wrap" style="display:none">
+        <input type="text" id="q-input" class="answer-input" placeholder="Type your answer here…">
+      </div>
+      <div id="q-feedback" style="display:none"></div>
+
+      <div class="action-row">
+        <button class="btn btn-white" id="hint-btn" onclick="revealHint()" style="padding:10px 22px;font-size:0.95em">💡 Hint</button>
+        <div style="display:flex;gap:10px">
+          <button class="btn btn-primary" id="submit-btn" onclick="submitAnswer()">Check Answer ✓</button>
+          <button class="btn btn-success" id="next-btn" onclick="nextQ()" style="display:none">Next →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════ RESULTS ══ -->
+<div id="screen-results" class="screen">
+  <div class="container">
+    <div class="header">
+      <h1 id="res-title">Session Complete! 🎉</h1>
+      <p id="res-subtitle" style="font-size:1em"></p>
+    </div>
+
+    <div class="card">
+      <div class="stars-big" id="res-stars">⭐⭐⭐</div>
+      <div class="big-score" id="res-score">10/10</div>
+      <p style="text-align:center;color:#888;margin:6px 0 22px">out of 10 questions</p>
+
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-number" id="res-correct" style="color:#28a745">0</div><div class="stat-label">Correct ✓</div></div>
+        <div class="stat-card"><div class="stat-number" id="res-wrong" style="color:#e55">0</div><div class="stat-label">Review 📖</div></div>
+        <div class="stat-card"><div class="stat-number" id="res-pct" style="color:#764ba2">0%</div><div class="stat-label">Score</div></div>
+      </div>
+
+      <div class="divider"></div>
+
+      <h3 style="color:#764ba2;font-weight:900;margin-bottom:14px">📝 Question by Question Review</h3>
+      <div id="res-detail"></div>
+
+      <div style="display:flex;gap:12px;margin-top:24px;flex-wrap:wrap">
+        <button class="btn btn-white" onclick="goHome()" style="flex:1;border:2px solid #764ba2;color:#764ba2;padding:14px">🏠 Dashboard</button>
+        <button class="btn btn-primary" onclick="playAgain()" style="flex:1;padding:14px">🚀 Play Again!</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════════════════════════
+//  STORAGE HELPERS
+// ════════════════════════════════════════════════════════
+
+const LS = {
+  users: () => JSON.parse(localStorage.getItem('ls2_users') || '{}'),
+  saveUsers: u => localStorage.setItem('ls2_users', JSON.stringify(u)),
+  getUser: name => LS.users()[name.toLowerCase()] || null,
+  saveUser: u => { const all = LS.users(); all[u.username] = u; LS.saveUsers(all); },
+  currentName: () => localStorage.getItem('ls2_cur') || null,
+  setCurrent: n => localStorage.setItem('ls2_cur', n.toLowerCase()),
+  clearCurrent: () => localStorage.removeItem('ls2_cur'),
+  currentUser: () => { const n = LS.currentName(); return n ? LS.getUser(n) : null; }
+};
+
+// ════════════════════════════════════════════════════════
+//  AUTH
+// ════════════════════════════════════════════════════════
+
+function hashPwd(s) {
+  let h = 5381;
+  for (let i = 0; i < s.length; i++) h = (h * 33 ^ s.charCodeAt(i)) >>> 0;
+  return h.toString(36);
+}
+
+function switchToRegister() {
+  document.getElementById('login-card').style.display = 'none';
+  document.getElementById('register-card').style.display = 'block';
+}
+function switchToLogin() {
+  document.getElementById('register-card').style.display = 'none';
+  document.getElementById('login-card').style.display = 'block';
+}
+
+function doLogin() {
+  const name = document.getElementById('login-name').value.trim();
+  const pass = document.getElementById('login-pass').value;
+  const err = id => { show('login-err', id); document.getElementById('login-err').style.display='block'; };
+  hide('login-err');
+  if (!name || !pass) return err('Please fill in all fields!');
+  const user = LS.getUser(name);
+  if (!user || user.password !== hashPwd(pass)) return err('Oops! Wrong name or password. Try again!');
+  LS.setCurrent(name);
+  showDashboard();
+}
+
+function doRegister() {
+  const name = document.getElementById('reg-name').value.trim();
+  const pass = document.getElementById('reg-pass').value;
+  const pass2 = document.getElementById('reg-pass2').value;
+  hide('reg-err'); hide('reg-ok');
+  const err = m => { show('reg-err', m); document.getElementById('reg-err').style.display='block'; };
+  if (!name || !pass) return err('Please fill in all fields!');
+  if (name.length < 2) return err('Your name must be at least 2 characters!');
+  if (pass.length < 4) return err('Password must be at least 4 characters!');
+  if (pass !== pass2) return err('Passwords don\'t match — check and try again!');
+  if (LS.getUser(name)) return err('That name is taken! Try a different one.');
+  const user = {
+    username: name.toLowerCase(), displayName: name,
+    password: hashPwd(pass), sessions: [],
+    usedQuestions: [], totalCorrect: 0, totalAttempted: 0,
+    joined: new Date().toISOString()
+  };
+  LS.saveUser(user);
+  show('reg-ok', '🎉 Account created! Logging you in…');
+  document.getElementById('reg-ok').style.display = 'block';
+  setTimeout(() => { LS.setCurrent(name); showDashboard(); }, 1200);
+}
+
+function doLogout() {
+  LS.clearCurrent();
+  showScreen('screen-auth');
+}
+
+// ════════════════════════════════════════════════════════
+//  SCREENS
+// ════════════════════════════════════════════════════════
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function showDashboard() {
+  const user = LS.currentUser();
+  if (!user) { showScreen('screen-auth'); return; }
+  document.getElementById('dash-name').textContent = user.displayName;
+  const sessions = user.sessions || [];
+  const tc = user.totalCorrect || 0;
+  const ta = user.totalAttempted || 0;
+  document.getElementById('stat-sessions').textContent = sessions.length;
+  document.getElementById('stat-correct').textContent = tc;
+  document.getElementById('stat-avg').textContent = ta ? Math.round(tc/ta*100)+'%' : '0%';
+  renderHistory(sessions);
+  renderAchievements(user);
+  showScreen('screen-dashboard');
+}
+
+function renderHistory(sessions) {
+  const card = document.getElementById('history-card');
+  if (!sessions.length) { card.style.display = 'none'; return; }
+  card.style.display = 'block';
+  const recent = [...sessions].reverse().slice(0, 8);
+  document.getElementById('history-list').innerHTML = `
+    <table class="hist-table">
+      <thead><tr><th>Date</th><th>Type</th><th>Score</th><th>%</th></tr></thead>
+      <tbody>${recent.map(s => {
+        const pct = Math.round(s.correct/10*100);
+        const cls = pct>=80?'score-high':pct>=50?'score-mid':'score-low';
+        return `<tr>
+          <td>${new Date(s.date).toLocaleDateString('en-GB')}</td>
+          <td>${{mixed:'🔀 Mixed',maths:'🔢 Maths',english:'📚 English'}[s.type]||s.type}</td>
+          <td><strong>${s.correct}/10</strong></td>
+          <td><span class="score-pill ${cls}">${pct}%</span></td>
+        </tr>`;
+      }).join('')}</tbody>
+    </table>`;
+}
+
+function renderAchievements(user) {
+  const sessions = user.sessions || [];
+  const ta = user.totalAttempted || 0;
+  const badges = [
+    [sessions.length>=1,'🎯','First Steps!','Completed your first session'],
+    [sessions.length>=5,'🔥','On Fire!','5 sessions done — keep going!'],
+    [sessions.length>=10,'🏆','Champion Learner!','10 sessions completed'],
+    [sessions.length>=25,'🌟','Superstar!','25 sessions — incredible!'],
+    [sessions.some(s=>s.correct===10),'💯','Perfect Score!','Got 10/10 in a session'],
+    [sessions.some(s=>s.correct>=8),'⭐','Star Learner!','Scored 8 or more in a session'],
+    [ta>=50,'📚','Bookworm!','Answered 50+ questions'],
+    [ta>=100,'🎓','Dedicated Scholar!','Answered 100+ questions'],
+    [sessions.filter(s=>s.type==='maths').length>=3,'🔢','Maths Whiz!','3 maths sessions done'],
+    [sessions.filter(s=>s.type==='english').length>=3,'📖','Grammar Guru!','3 English sessions done'],
+  ].filter(([cond])=>cond);
+  const el = document.getElementById('achievements-list');
+  if (!badges.length) {
+    el.innerHTML = '<p style="color:#aaa;font-style:italic">Complete sessions to unlock achievements! 🌟</p>';
+  } else {
+    el.innerHTML = badges.map(([,emoji,name,desc])=>`
+      <span class="achievement-chip">
+        <span style="font-size:1.4em">${emoji}</span>
+        <span><div class="achievement-name">${name}</div><div class="achievement-desc">${desc}</div></span>
+      </span>`).join('');
+  }
+}
+
+function goHome() { showDashboard(); }
+
+// ════════════════════════════════════════════════════════
+//  SESSION STATE
+// ════════════════════════════════════════════════════════
+
+let SES = { type:'mixed', questions:[], idx:0, answers:[], score:0, hintUsed:false };
+let _lastType = 'mixed';
+
+function startSession(type) {
+  _lastType = type;
+  const user = LS.currentUser();
+  if (!user) return;
+  const questions = generateQuestions(type, user);
+  SES = { type, questions, idx:0, answers:[], score:0, hintUsed:false };
+  document.getElementById('session-label').textContent =
+    {mixed:'🔀 Mixed Session', maths:'🔢 Maths Session', english:'📚 English Session'}[type];
+  showScreen('screen-session');
+  renderQuestion(0);
+}
+
+function playAgain() { startSession(_lastType); }
+
+// ════════════════════════════════════════════════════════
+//  QUESTION GENERATION
+// ════════════════════════════════════════════════════════
+
+function generateQuestions(type, user) {
+  let used = new Set(user.usedQuestions || []);
+
+  const mathsPool = buildMathsPool(used);
+  const englishPool = buildEnglishPool(used);
+
+  let pool;
+  if (type === 'maths') pool = mathsPool;
+  else if (type === 'english') pool = englishPool;
+  else pool = [...mathsPool, ...englishPool];
+
+  shuffle(pool);
+
+  // If fewer than 10 unused, reset used for that subject
+  if (type === 'maths' && mathsPool.length < 10) {
+    const freshPool = buildMathsPool(new Set());
+    shuffle(freshPool); pool = freshPool;
+    const user2 = LS.currentUser();
+    user2.usedQuestions = (user2.usedQuestions||[]).filter(id=>!id.startsWith('add_')&&!id.startsWith('sub_')&&!id.startsWith('mul_')&&!id.startsWith('div_')&&!id.startsWith('round_')&&!id.startsWith('wp_')&&!id.startsWith('frac_')&&!id.startsWith('pv_')&&!id.startsWith('equiv_'));
+    LS.saveUser(user2);
+  }
+  if (type === 'english' && englishPool.length < 10) {
+    const freshPool = buildEnglishPool(new Set());
+    shuffle(freshPool); pool = freshPool;
+    const user2 = LS.currentUser();
+    user2.usedQuestions = (user2.usedQuestions||[]).filter(id=>!id.startsWith('wt_')&&!id.startsWith('hom_')&&!id.startsWith('syn_')&&!id.startsWith('comp_')&&!id.startsWith('apos_')&&!id.startsWith('sent_')&&!id.startsWith('pre_'));
+    LS.saveUser(user2);
+  }
+
+  if (type === 'mixed') {
+    const mq = pool.filter(q=>q.subject==='maths');
+    const eq = pool.filter(q=>q.subject==='english');
+    const out = [];
+    for (let i = 0; i < 10; i++) {
+      if (i%2===0 && mq.length) out.push(mq.shift());
+      else if (eq.length) out.push(eq.shift());
+      else if (mq.length) out.push(mq.shift());
+    }
+    return out.slice(0,10);
+  }
+  return pool.slice(0,10);
+}
+
+function ri(min,max){ return Math.floor(Math.random()*(max-min+1))+min; }
+function shuffle(a){ for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a; }
+
+// ════════════════════════════════════════════════════════
+//  MATHS QUESTIONS
+// ════════════════════════════════════════════════════════
+
+function buildMathsPool(used) {
+  const qs = [];
+
+  // — Addition (3-digit)
+  for (let i=0;i<40;i++){
+    const a=ri(11,499), b=ri(11,499);
+    const id=`add_${a}_${b}`;
+    if (!used.has(id)) qs.push({
+      id, subject:'maths', topic:'Addition',
+      text:`What is ${a} + ${b}?`,
+      answer:String(a+b), inputType:'text',
+      hint:`Start with the units column: ${a%10} + ${b%10} = ${(a%10+b%10)}. Then work left.`,
+      fb:{ ok:`Brilliant! ${a} + ${b} = ${a+b}. Great column addition!`,
+           no:`Almost! ${a} + ${b} = ${a+b}. Line the digits up in columns: units, tens, hundreds.` }
+    });
+  }
+
+  // — Subtraction
+  for (let i=0;i<40;i++){
+    const b=ri(11,399), a=b+ri(1,399);
+    const id=`sub_${a}_${b}`;
+    if (!used.has(id)) qs.push({
+      id, subject:'maths', topic:'Subtraction',
+      text:`What is ${a} − ${b}?`,
+      answer:String(a-b), inputType:'text',
+      hint:`You can count up from ${b} to ${a}, or use column subtraction.`,
+      fb:{ ok:`Excellent! ${a} − ${b} = ${a-b}. Spot-on subtraction!`,
+           no:`Not quite. ${a} − ${b} = ${a-b}. Try counting up: ${b} to ${a}.` }
+    });
+  }
+
+  // — Multiplication tables 2–12
+  for (let a=2;a<=12;a++) for(let b=2;b<=12;b++){
+    const id=`mul_${a}_${b}`;
+    if (!used.has(id)) qs.push({
+      id, subject:'maths', topic:'Times Tables',
+      text:`What is ${a} × ${b}?`,
+      answer:String(a*b), inputType:'text',
+      hint:`${a} × ${b} is like adding ${a} a total of ${b} times.`,
+      fb:{ ok:`Well done! ${a} × ${b} = ${a*b}. You know your tables!`,
+           no:`${a} × ${b} = ${a*b}. Keep practising your ${a} times table!` }
+    });
+  }
+
+  // — Division
+  for (let b=2;b<=12;b++) for(let q=2;q<=12;q++){
+    const a=b*q, id=`div_${a}_${b}`;
+    if (!used.has(id)) qs.push({
+      id, subject:'maths', topic:'Division',
+      text:`What is ${a} ÷ ${b}?`,
+      answer:String(q), inputType:'text',
+      hint:`Think: what number times ${b} makes ${a}? (${b} × ? = ${a})`,
+      fb:{ ok:`Fantastic! ${a} ÷ ${b} = ${q}. Division champion!`,
+           no:`${a} ÷ ${b} = ${q}, because ${b} × ${q} = ${a}.` }
+    });
+  }
+
+  // — Rounding
+  for (let i=0;i<25;i++){
+    const num=ri(12,9998);
+    const roundTo=[10,100][ri(0,1)];
+    const rounded=Math.round(num/roundTo)*roundTo;
+    const id=`round_${num}_${roundTo}`;
+    if (!used.has(id)) qs.push({
+      id, subject:'maths', topic:'Rounding',
+      text:`Round ${num} to the nearest ${roundTo}.`,
+      answer:String(rounded), inputType:'text',
+      hint:`Look at the ${roundTo===10?'units':'tens'} digit. If it's 5 or more, round up; less than 5, round down.`,
+      fb:{ ok:`Perfect! ${num} rounded to the nearest ${roundTo} = ${rounded}.`,
+           no:`${num} rounded to the nearest ${roundTo} is ${rounded}. The ${roundTo===10?'units':'tens'} digit decides: 5+ rounds up, 0–4 rounds down.` }
+    });
+  }
+
+  // — Place Value
+  const pvNumbers=[345,1247,5891,3062,7504,1830,4561,9003,2475,6180,3509,7812,4630];
+  pvNumbers.forEach(num=>{
+    [{name:'hundreds',fn:n=>Math.floor((n%1000)/100)},{name:'tens',fn:n=>Math.floor((n%100)/10)},{name:'thousands',fn:n=>Math.floor(n/1000)}].forEach(({name,fn})=>{
+      const val=fn(num); if(!val) return;
+      const id=`pv_${num}_${name}`;
+      if (!used.has(id)) qs.push({
+        id, subject:'maths', topic:'Place Value',
+        text:`In the number ${num}, what digit is in the ${name} column?`,
+        answer:String(val), inputType:'text',
+        hint:`In ${num}, the columns from right to left are: units, tens, hundreds, thousands.`,
+        fb:{ ok:`Brilliant! The ${name} digit in ${num} is ${val}. Great place value understanding!`,
+             no:`The ${name} digit in ${num} is ${val}. Remember the column order from right: units, tens, hundreds, thousands.` }
+      });
+    });
+  });
+
+  // — Fractions of a number
+  const fracs=[{n:1,d:2},{n:1,d:4},{n:3,d:4},{n:1,d:3},{n:2,d:3},{n:1,d:5},{n:2,d:5},{n:1,d:10},{n:3,d:10}];
+  const mults=[10,12,15,20,24,25,30,40,50,60,100];
+  fracs.forEach(f=>mults.forEach(m=>{
+    if(m%f.d!==0) return;
+    const ans=(m/f.d)*f.n;
+    const id=`frac_${f.n}_${f.d}_${m}`;
+    if (!used.has(id)) qs.push({
+      id, subject:'maths', topic:'Fractions',
+      text:`What is ${f.n}/${f.d} of ${m}?`,
+      answer:String(ans), inputType:'text',
+      hint:`First find 1/${f.d} of ${m} by dividing by ${f.d}. Then multiply by ${f.n}.`,
+      fb:{ ok:`Excellent! ${f.n}/${f.d} of ${m} = ${ans}. Fraction master!`,
+           no:`${f.n}/${f.d} of ${m} = ${ans}. Divide ${m}÷${f.d}=${m/f.d}, then multiply by ${f.n}.` }
+    });
+  }));
+
+  // — Equivalent fractions (multiple choice)
+  [
+    {q:'1/2',ans:'2/4',opts:['2/4','2/3','3/5','1/3'],hint:'Multiply top and bottom by 2.'},
+    {q:'2/3',ans:'4/6',opts:['4/6','3/4','4/5','3/6'],hint:'Multiply both by 2: 2×2=4, 3×2=6.'},
+    {q:'3/4',ans:'6/8',opts:['6/8','5/6','4/5','2/4'],hint:'Multiply top and bottom by 2.'},
+    {q:'1/3',ans:'2/6',opts:['2/6','2/5','3/6','1/4'],hint:'Multiply both numbers by 2.'},
+    {q:'4/6',ans:'2/3',opts:['2/3','3/4','1/2','5/6'],hint:'Divide top and bottom by 2.'},
+    {q:'2/4',ans:'1/2',opts:['1/2','2/3','3/4','1/4'],hint:'Divide both by 2: 2÷2=1, 4÷2=2.'},
+  ].forEach((e,i)=>{
+    const id=`equiv_${i}`;
+    if (!used.has(id)) qs.push({
+      id, subject:'maths', topic:'Equivalent Fractions',
+      text:`Which fraction is equivalent to <strong>${e.q}</strong>?`,
+      answer:e.ans, inputType:'multiple', options:shuffle([...e.opts]),
+      hint:e.hint,
+      fb:{ ok:`Perfect! ${e.ans} is equivalent to ${e.q}. You understand equivalent fractions!`,
+           no:`The answer is ${e.ans}. ${e.hint}` }
+    });
+  });
+
+  // — Word Problems
+  const wordProblems = buildWordProblems(used);
+  qs.push(...wordProblems);
+
+  return qs;
+}
+
+function buildWordProblems(used) {
+  const qs = [];
+  // Shopping
+  for (let i=0;i<8;i++){
+    const price1=ri(2,25), qty=ri(2,6), price2=ri(1,20);
+    const total=price1*qty+price2;
+    const id=`wp_shop_${price1}_${qty}_${price2}`;
+    const items=[['apples','a banana'],['pencils','a rubber'],['sweets','a lolly'],['stickers','a card']];
+    const [item1,item2]=items[i%items.length];
+    if (!used.has(id)) qs.push({
+      id, subject:'maths', topic:'Word Problems',
+      text:`${['Emma','Tom','Lily','Jake','Ava','Ben','Mia','Sam'][i]} buys ${qty} ${item1} at ${price1}p each and ${item2} for ${price2}p. How much does she spend altogether?`,
+      answer:`${total}p`, altAnswers:[String(total)], inputType:'text',
+      hint:`Work out the ${item1} first: ${qty} × ${price1}p. Then add ${price2}p.`,
+      fb:{ ok:`Great problem-solving! ${qty}×${price1}p = ${price1*qty}p, plus ${price2}p = ${total}p.`,
+           no:`The answer is ${total}p. ${qty} × ${price1}p = ${price1*qty}p, then add ${price2}p = ${total}p.` }
+    });
+  }
+  // Distance
+  for (let i=0;i<6;i++){
+    const d1=ri(1,15)*100, d2=ri(1,15)*100, total=d1+d2;
+    const id=`wp_dist_${d1}_${d2}`;
+    const names=['Jake','Olivia','Noah','Isla','Harry','Grace'][i];
+    if (!used.has(id)) qs.push({
+      id, subject:'maths', topic:'Word Problems',
+      text:`${names} walks ${d1}m to school and then ${d2}m to the library. How far does ${names} walk in total?`,
+      answer:`${total}m`, altAnswers:[String(total)], inputType:'text',
+      hint:`Add the two distances: ${d1}m + ${d2}m`,
+      fb:{ ok:`Spot on! ${d1}m + ${d2}m = ${total}m. Great addition!`,
+           no:`The answer is ${total}m. You just add: ${d1} + ${d2} = ${total}.` }
+    });
+  }
+  // Sharing
+  [2,3,4,5,2,4].forEach((p,i)=>{
+    const each=ri(2,12), total=p*each;
+    const id=`wp_share_${total}_${p}_${i}`;
+    const things=['stickers','sweets','cards','marbles','pencils','coins'];
+    if (!used.has(id)) qs.push({
+      id, subject:'maths', topic:'Word Problems',
+      text:`${total} ${things[i]} are shared equally between ${p} friends. How many does each friend get?`,
+      answer:String(each), inputType:'text',
+      hint:`Divide: ${total} ÷ ${p}. Think about your ${p} times table.`,
+      fb:{ ok:`Brilliant! ${total} ÷ ${p} = ${each}. Perfect division!`,
+           no:`${total} ÷ ${p} = ${each}, because ${p} × ${each} = ${total}.` }
+    });
+  });
+  // Time
+  [[9,0,45],[10,30,60],[14,15,30],[11,0,90],[8,45,20],[13,30,75]].forEach(([h,m,dur],i)=>{
+    const totalM=h*60+m+dur, endH=Math.floor(totalM/60), endM=totalM%60;
+    const start=`${h}:${String(m).padStart(2,'0')}`;
+    const end=`${endH}:${String(endM).padStart(2,'0')}`;
+    const id=`wp_time_${h}_${m}_${dur}`;
+    const events=['a film','a football match','a concert','a play','a show','a race'][i];
+    if (!used.has(id)) qs.push({
+      id, subject:'maths', topic:'Word Problems',
+      text:`${['A film','A match','A concert','A play','A show','A race'][i]} starts at ${start} and lasts ${dur} minutes. What time does it end?`,
+      answer:end, altAnswers:[end.replace(':0',':00')], inputType:'text',
+      hint:`Add ${dur} minutes to ${start}. ${dur>=60?`That's ${Math.floor(dur/60)} hour${dur>=120?'s':''} and ${dur%60} minutes.`:''}`,
+      fb:{ ok:`Excellent time work! ${start} + ${dur} mins = ${end}.`,
+           no:`It ends at ${end}. Add ${dur} minutes to ${start}: ${start} → ${end}.` }
+    });
+  });
+  return qs;
+}
+
+// ════════════════════════════════════════════════════════
+//  ENGLISH QUESTIONS
+// ════════════════════════════════════════════════════════
+
+const GRAMMAR_DATA = [
+  {s:'The {adj:happy} dog ran {adv:quickly} across the field.',noun:'dog',verb:'ran',adjective:'happy',adverb:'quickly'},
+  {s:'The {adj:enormous} elephant drank {adv:slowly} from the river.',noun:'elephant',verb:'drank',adjective:'enormous',adverb:'slowly'},
+  {s:'A {adj:tiny} bird sang {adv:beautifully} in the garden.',noun:'bird',verb:'sang',adjective:'tiny',adverb:'beautifully'},
+  {s:'The {adj:brave} knight fought {adv:fiercely} against the dragon.',noun:'knight',verb:'fought',adjective:'brave',adverb:'fiercely'},
+  {s:'The {adj:clever} fox jumped {adv:gracefully} over the fence.',noun:'fox',verb:'jumped',adjective:'clever',adverb:'gracefully'},
+  {s:'A {adj:loud} thunderstorm rumbled {adv:suddenly} overhead.',noun:'thunderstorm',verb:'rumbled',adjective:'loud',adverb:'suddenly'},
+  {s:'The {adj:playful} puppy chased {adv:eagerly} after the ball.',noun:'puppy',verb:'chased',adjective:'playful',adverb:'eagerly'},
+  {s:'The {adj:ancient} wizard spoke {adv:softly} to the children.',noun:'wizard',verb:'spoke',adjective:'ancient',adverb:'softly'},
+  {s:'A {adj:colourful} butterfly fluttered {adv:gently} through the flowers.',noun:'butterfly',verb:'fluttered',adjective:'colourful',adverb:'gently'},
+  {s:'The {adj:fierce} lion prowled {adv:silently} through the tall grass.',noun:'lion',verb:'prowled',adjective:'fierce',adverb:'silently'},
+  {s:'A {adj:curious} monkey climbed {adv:swiftly} up the tall tree.',noun:'monkey',verb:'climbed',adjective:'curious',adverb:'swiftly'},
+  {s:'The {adj:gentle} teacher explained {adv:carefully} how fractions work.',noun:'teacher',verb:'explained',adjective:'gentle',adverb:'carefully'},
+];
+
+const WORD_POOLS = {
+  nouns:['cat','stone','river','cloud','school','garden','mountain','pencil','window','bridge','ocean','flower'],
+  verbs:['run','swim','think','laugh','write','sleep','dance','whisper','shout','read','build','fly'],
+  adjectives:['cold','bright','soft','shiny','rough','smooth','dark','light','young','old','wide','narrow'],
+  adverbs:['loudly','bravely','happily','quietly','hungrily','clumsily','warmly','boldly','dimly','wildly'],
+};
+
+const HOMOPHONES = [
+  {id:'hom_0',sentence:'The children played in _____ favourite park.',w1:'their',w2:'there',ans:'their',hint:'"their" shows something belongs to them.',wrong:'Use "their" for possession (belonging to them). "There" refers to a place.'},
+  {id:'hom_1',sentence:'Look over _____, the sun is setting!',w1:'there',w2:'their',ans:'there',hint:'"there" refers to a place.',wrong:'"There" = a place. "Their" = belonging to them.'},
+  {id:'hom_2',sentence:'_____ going to the cinema this evening.',w1:"they're",w2:'their',ans:"they're",hint:'"they\'re" is short for "they are".',wrong:'"They\'re" = they are. "Their" = belonging to them.'},
+  {id:'hom_3',sentence:'I am going _____ the supermarket after school.',w1:'to',w2:'too',ans:'to',hint:'"to" shows direction or purpose.',wrong:'"To" is used before verbs and places. "Too" means also or very.'},
+  {id:'hom_4',sentence:'This soup is _____ hot to eat right now.',w1:'too',w2:'to',ans:'too',hint:'"too" means very or excessively.',wrong:'"Too" means excessively. "To" is used before verbs.'},
+  {id:'hom_5',sentence:'Do you know _____ my coat is?',w1:'where',w2:'wear',ans:'where',hint:'"where" asks about a place.',wrong:'"Where" asks about location. "Wear" means to put on clothing.'},
+  {id:'hom_6',sentence:'What will you _____ to the party?',w1:'wear',w2:'where',ans:'wear',hint:'"wear" means to put on clothes.',wrong:'"Wear" = clothing. "Where" = location.'},
+  {id:'hom_7',sentence:'Can you _____ the music playing outside?',w1:'hear',w2:'here',ans:'hear',hint:'"hear" is what you do with your ears.',wrong:'"Hear" uses your ears. "Here" refers to this place.'},
+  {id:'hom_8',sentence:'Please come _____ immediately!',w1:'here',w2:'hear',ans:'here',hint:'"here" means this place.',wrong:'"Here" = this place. "Hear" = to listen with your ears.'},
+  {id:'hom_9',sentence:'Turn _____ at the traffic lights.',w1:'right',w2:'write',ans:'right',hint:'"right" is the opposite of left.',wrong:'"Right" = direction. "Write" = to put words on paper.'},
+  {id:'hom_10',sentence:'Please _____ your name at the top of the page.',w1:'write',w2:'right',ans:'write',hint:'"write" means to put words on paper.',wrong:'"Write" = put words on paper. "Right" = direction or correct.'},
+  {id:'hom_11',sentence:'The cat licked _____ paw after dinner.',w1:'its',w2:"it's",ans:'its',hint:'"its" (no apostrophe) shows possession — it belongs to it.',wrong:'"Its" (no apostrophe) = belonging to it. "It\'s" = it is.'},
+  {id:'hom_12',sentence:"_____ a lovely day for a picnic!",w1:"it's",w2:'its',ans:"it's",hint:'"it\'s" is short for "it is".',wrong:'"It\'s" = it is. "Its" (no apostrophe) = belonging to it.'},
+  {id:'hom_13',sentence:'I _____ the answer to that question!',w1:'know',w2:'no',ans:'know',hint:'"know" means to have knowledge of something.',wrong:'"Know" = to have knowledge. "No" = the opposite of yes.'},
+  {id:'hom_14',sentence:'The wind _____ my hat off in the park.',w1:'blew',w2:'blue',ans:'blew',hint:'"blew" is the past tense of "blow".',wrong:'"Blew" = past tense of blow. "Blue" = a colour.'},
+  {id:'hom_15',sentence:'I would like _____ piece of cake, please.',w1:'a',w2:'an',ans:'a',hint:'Use "a" before words that start with a consonant sound.',wrong:'Use "a" before consonant sounds (a cake, a dog). Use "an" before vowel sounds (an apple, an elephant).'},
+];
+
+const SYNONYMS = [
+  {id:'syn_0',word:'happy',right:'joyful',wrongs:['sad','angry','tired']},
+  {id:'syn_1',word:'big',right:'enormous',wrongs:['tiny','small','flat']},
+  {id:'syn_2',word:'fast',right:'swift',wrongs:['slow','clumsy','heavy']},
+  {id:'syn_3',word:'scary',right:'frightening',wrongs:['calming','gentle','safe']},
+  {id:'syn_4',word:'old',right:'ancient',wrongs:['young','new','fresh']},
+  {id:'syn_5',word:'angry',right:'furious',wrongs:['calm','peaceful','happy']},
+  {id:'syn_6',word:'beautiful',right:'gorgeous',wrongs:['ugly','plain','dull']},
+  {id:'syn_7',word:'cold',right:'freezing',wrongs:['warm','hot','boiling']},
+  {id:'syn_8',word:'smart',right:'intelligent',wrongs:['foolish','silly','lazy']},
+  {id:'syn_9',word:'small',right:'tiny',wrongs:['huge','tall','wide']},
+  {id:'syn_10',word:'shout',right:'yell',wrongs:['whisper','mumble','listen']},
+  {id:'syn_11',word:'walk',right:'stroll',wrongs:['sprint','drive','stop']},
+];
+
+const COMPREHENSIONS = [
+  {
+    id:'comp_A', title:'The Lost Kitten',
+    passage:`One cold morning, Mia found a tiny ginger kitten sitting by her front door. It was shivering and looked very thin. Mia gently picked it up and wrapped it in her warm scarf. She brought it inside and gave it some milk and a piece of fish. The kitten purred loudly and rubbed against Mia's leg. Mia's mum said they must put up posters to find the kitten's owner. A week later, nobody had called. "Can we keep it?" asked Mia hopefully. Her mum smiled and nodded. Mia named the kitten Marmalade.`,
+    qs:[
+      {id:'comp_A_q1', text:'Where did Mia find the kitten?', ans:'by her front door', alt:['at her front door','outside her house','by the door'], hint:'Re-read the very first sentence.', ok:'Correct! The kitten was sitting by her front door.', no:'The kitten was found "by her front door" — it\'s in the first sentence.'},
+      {id:'comp_A_q2', text:'What did Mia give the kitten to eat and drink?', ans:'milk and fish', alt:['milk and a piece of fish','some milk and fish'], hint:'Look for what Mia gave it after bringing it inside.', ok:'Well done! Mia gave the kitten milk and fish.', no:'Mia gave the kitten milk and a piece of fish.'},
+      {id:'comp_A_q3', text:'What did Mia name the kitten?', ans:'marmalade', alt:['Marmalade'], hint:'Look at the very last sentence.', ok:'Brilliant! She named it Marmalade — perfect for a ginger cat!', no:'The last sentence tells us: Mia named the kitten Marmalade.'},
+    ]
+  },
+  {
+    id:'comp_B', title:'The Amazing Octopus',
+    passage:`The octopus is one of the most fascinating creatures in the ocean. It has eight long arms covered with suckers, which it uses to grab food and explore its environment. An octopus has three hearts and blue blood! It is incredibly intelligent — scientists have observed octopuses solving puzzles and even opening jars to reach food inside. When an octopus feels threatened, it squirts a cloud of dark ink to confuse its enemy and make a speedy escape. Some octopuses can also change colour and texture to blend perfectly with their surroundings, making them masters of disguise.`,
+    qs:[
+      {id:'comp_B_q1', text:'How many hearts does an octopus have?', opts:['One','Two','Three','Four'], ans:'Three', hint:'Look for the sentence with facts about its body.', ok:'Correct! An octopus has three hearts.', no:'The passage says an octopus has THREE hearts and blue blood!'},
+      {id:'comp_B_q2', text:'What does an octopus do when it feels threatened?', ans:'squirts dark ink', alt:['squirts ink','shoots ink','releases ink','sprays ink'], hint:'Find the sentence starting "When an octopus feels threatened…"', ok:'Excellent! It squirts dark ink to confuse its attacker.', no:'When threatened, an octopus squirts a cloud of dark ink to confuse the enemy.'},
+      {id:'comp_B_q3', text:"What colour is an octopus's blood?", opts:['Red','Green','Blue','Purple'], ans:'Blue', hint:'Look at the sentence that mentions hearts.', ok:"That's right! Octopus blood is blue — not red like ours!", no:'The passage tells us octopus blood is BLUE. Fascinating!'},
+    ]
+  },
+  {
+    id:'comp_C', title:'The Great Fire of London',
+    passage:`In September 1666, a devastating fire swept through the city of London. It began in a bakery on Pudding Lane early on a Sunday morning. The fire spread rapidly because the buildings were mostly made of wood and stood very close together. Strong winds fanned the flames across the city. The fire burned for four days and destroyed around 13,000 houses and 87 churches, including the famous St Paul's Cathedral. Surprisingly, fewer than ten people were recorded as dying in the fire. After the fire, London was rebuilt with wider streets and buildings made of brick and stone instead of wood.`,
+    qs:[
+      {id:'comp_C_q1', text:'Where did the Great Fire of London start?', ans:'a bakery on pudding lane', alt:['bakery on pudding lane','pudding lane','in a bakery on pudding lane'], hint:'Look at the second sentence.', ok:'Correct! It started in a bakery on Pudding Lane — a famous historical fact!', no:'The fire started in "a bakery on Pudding Lane" — the second sentence tells us.'},
+      {id:'comp_C_q2', text:'How many days did the fire burn for?', opts:['Two days','Three days','Four days','Five days'], ans:'Four days', hint:'Look for the sentence about how long it burned.', ok:'That\'s right! The fire burned for four days.', no:'The fire burned for FOUR days. Look for the sentence with the word "burned".'},
+      {id:'comp_C_q3', text:'Why did the fire spread so quickly?', ans:'buildings were made of wood and stood close together', alt:['wooden buildings','wood buildings close together','buildings were wooden'], hint:'Look for the sentence explaining why it spread rapidly.', ok:'Excellent answer! Wooden buildings packed close together helped it spread fast.', no:'The fire spread because buildings were mostly made of wood and stood very close together.'},
+    ]
+  },
+  {
+    id:'comp_D', title:'Penguins',
+    passage:`Penguins are remarkable birds that cannot fly, but they are superb swimmers. They live mainly in the Southern Hemisphere, with most species found in Antarctica. Penguins have a layer of fat beneath their skin and tightly packed, waterproof feathers that keep them warm in freezing temperatures. They waddle clumsily on land but glide gracefully through the water, using their flippers like wings to "fly" underwater at speeds of up to 25 kilometres per hour. Penguins are very sociable animals and live in large groups called colonies. Both parents take turns keeping their eggs warm and looking after their chicks.`,
+    qs:[
+      {id:'comp_D_q1', text:'What is a large group of penguins called?', opts:['A flock','A pod','A colony','A herd'], ans:'A colony', hint:'Look near the end of the passage.', ok:'Well done! A group of penguins is called a colony.', no:'A group of penguins is called a COLONY. Flocks = birds, pods = dolphins, herds = cattle.'},
+      {id:'comp_D_q2', text:'How fast can penguins swim?', ans:'25 kilometres per hour', alt:['up to 25 kilometres per hour','25 km/h','25kph'], hint:'Look for the sentence about speed.', ok:'Brilliant! Penguins can swim at up to 25 km/h — that\'s faster than most people can run!', no:'Penguins can swim at up to 25 kilometres per hour. Look for the sentence about speed.'},
+      {id:'comp_D_q3', text:"Which sentence best describes how penguins move?", opts:['They fly through the air quickly','They waddle on land but swim gracefully','They only live in the water','They run very fast on land'], ans:'They waddle on land but swim gracefully', hint:'Think about what the passage says about penguins both on land AND in water.', ok:'Exactly right! Clumsy on land, but graceful in the water — wonderful contrast!', no:'The passage says they waddle clumsily on land but glide gracefully through water.'},
+    ]
+  },
+];
+
+const SENT_TYPES = [
+  {id:'sent_0',s:'What time does the film start?',ans:'Question',opts:['Statement','Question','Command','Exclamation'],hint:'Questions usually end with a ? and ask something.',exp:'Questions ask something and end with a question mark (?).'},
+  {id:'sent_1',s:'The sun rises in the east.',ans:'Statement',opts:['Statement','Question','Command','Exclamation'],hint:'Statements give information and end with a full stop.',exp:'Statements give information and end with a full stop (.).'},
+  {id:'sent_2',s:'Please sit down quietly.',ans:'Command',opts:['Statement','Question','Command','Exclamation'],hint:'Commands tell someone to do something — they often start with a verb.',exp:'Commands give instructions and often start with a verb.'},
+  {id:'sent_3',s:'What a fantastic goal that was!',ans:'Exclamation',opts:['Statement','Question','Command','Exclamation'],hint:'Exclamations start with "What" or "How" and end with !',exp:'Exclamations start with "What" or "How" and show strong feelings (!).'},
+  {id:'sent_4',s:'Close the window before it rains.',ans:'Command',opts:['Statement','Question','Command','Exclamation'],hint:'This tells someone to do something.',exp:'Commands give instructions. This one starts with "Close" — a verb.'},
+  {id:'sent_5',s:'Elephants are the largest land animals.',ans:'Statement',opts:['Statement','Question','Command','Exclamation'],hint:'This gives a fact about elephants.',exp:'A statement gives information and ends with a full stop.'},
+  {id:'sent_6',s:'How wonderful this day has been!',ans:'Exclamation',opts:['Statement','Question','Command','Exclamation'],hint:'Starts with "How" and ends with !',exp:'Exclamations often start with "What" or "How" and end with !'},
+  {id:'sent_7',s:'Where did you find that book?',ans:'Question',opts:['Statement','Question','Command','Exclamation'],hint:'It ends with ? and is asking something.',exp:'Questions ask something and end with a question mark.'},
+  {id:'sent_8',s:'The library opens at nine o\'clock.',ans:'Statement',opts:['Statement','Question','Command','Exclamation'],hint:'This is giving information as a fact.',exp:'A statement gives information and ends with a full stop.'},
+  {id:'sent_9',s:'Always look both ways before crossing.',ans:'Command',opts:['Statement','Question','Command','Exclamation'],hint:'"Always" starts the instruction here — commands often begin with verbs.',exp:'Commands give instructions and often start with a verb or instruction word.'},
+];
+
+const APOSTROPHE_QS = [
+  {id:'apos_0',text:'Which sentence uses the apostrophe correctly?',opts:["The dogs tail wagged.","The dog's tail wagged.","The dogs' tail wagged.","The dog tail wagged."],ans:"The dog's tail wagged.",hint:"An apostrophe + s shows something belongs to someone (one dog = dog's).",ok:"Correct! dog's = the tail belongs to the dog. Apostrophe + s shows possession.",no:"The answer is \"The dog's tail wagged.\" The apostrophe + s shows the tail belongs to the dog."},
+  {id:'apos_1',text:"Which is the correct contraction for 'do not'?",opts:["dont","do'nt","don't","dont'"],ans:"don't",hint:"A contraction replaces the missing letter with an apostrophe. 'do not' → drop the 'o' from 'not'.",ok:"Brilliant! don't = do not. The apostrophe replaces the missing 'o'.",no:"The answer is don't. The apostrophe goes where the letter 'o' has been removed."},
+  {id:'apos_2',text:"Which sentence is correct?",opts:["Its raining heavily today.","It's raining heavily today.","Its' raining heavily today.","I'ts raining heavily today."],ans:"It's raining heavily today.",hint:"'It's' = it is. 'Its' (no apostrophe) = belonging to it.",ok:"Perfect! It's = it is. The apostrophe shows where the letter 'i' from 'is' has been dropped.",no:"\"It's raining\" is correct. It's = it is. Never write its' (that's not a real word!)."},
+  {id:'apos_3',text:"Which sentence correctly shows that the book belongs to Emma?",opts:["The Emmas book","The Emma's book","Emma's book","Emmas' book"],ans:"Emma's book",hint:"For a single person's possession, add apostrophe + s after their name.",ok:"Correct! Emma's book — the apostrophe + s shows it belongs to Emma.",no:"Emma's book is correct — add 's after Emma's name to show the book belongs to her."},
+];
+
+const PREFIXES = [
+  {id:'pre_0',prefix:'un',word:'happy',ans:'unhappy',meaning:'not happy',opts:['unhappy','rehappy','dishappy','prehappy']},
+  {id:'pre_1',prefix:'re',word:'do',ans:'redo',meaning:'do again',opts:['redo','undo','misdo','prodo']},
+  {id:'pre_2',prefix:'dis',word:'honest',ans:'dishonest',meaning:'not honest',opts:['dishonest','unhonest','rehonest','mishonest']},
+  {id:'pre_3',prefix:'im',word:'possible',ans:'impossible',meaning:'not possible',opts:['impossible','unpossible','dispossible','expossible']},
+  {id:'pre_4',prefix:'mis',word:'understand',ans:'misunderstand',meaning:'understand incorrectly',opts:['misunderstand','underunderstand','disunderstand','reunderstand']},
+  {id:'pre_5',prefix:'un',word:'kind',ans:'unkind',meaning:'not kind',opts:['unkind','diskind','rekind','inkind']},
+  {id:'pre_6',prefix:'pre',word:'heat',ans:'preheat',meaning:'heat beforehand',opts:['preheat','reheat','disheat','unheat']},
+];
+
+function buildEnglishPool(used) {
+  const qs = [];
+
+  // — Word type identification
+  GRAMMAR_DATA.forEach((g, gi) => {
+    const displaySentence = g.s.replace(/\{[a-z]+:([^}]+)\}/g, '$1');
+    ['noun','verb','adjective','adverb'].forEach(part => {
+      const target = g[part]; if (!target) return;
+      const id = `wt_${gi}_${part}`;
+      if (used.has(id)) return;
+      const pool = WORD_POOLS[part+'s'] || [];
+      const distractors = shuffle(pool.filter(w=>w!==target)).slice(0,3);
+      qs.push({
+        id, subject:'english', topic:'Word Types',
+        text:`In the sentence below, which word is the <strong>${part}</strong>?<br><em>"${displaySentence}"</em>`,
+        options: shuffle([target, ...distractors]),
+        answer: target, inputType:'multiple',
+        hint: {noun:'A noun is a person, place or thing.',verb:'A verb is a doing or being word.',adjective:'An adjective describes a noun.',adverb:'An adverb describes a verb — often ends in -ly.'}[part],
+        fb:{ ok:`Correct! "${target}" is the ${part}. ${{'noun':'Nouns are naming words.','verb':'Verbs are action or doing words.','adjective':'Adjectives describe nouns.','adverb':'Adverbs describe verbs — often ending in -ly.'}[part]}`,
+             no:`The ${part} is "${target}". ${{noun:'Nouns name people, places or things.',verb:'Verbs are doing words — look for the action.',adjective:'Adjectives describe the noun.',adverb:'Adverbs describe how an action is done.'}[part]}` }
+      });
+    });
+  });
+
+  // — Homophones
+  HOMOPHONES.forEach(h => {
+    if (used.has(h.id)) return;
+    qs.push({
+      id:h.id, subject:'english', topic:'Homophones',
+      text:`Choose the correct word to complete this sentence:<br><em>"${h.sentence}"</em>`,
+      options: shuffle([h.w1,h.w2]),
+      answer:h.ans, inputType:'multiple',
+      hint:h.hint,
+      fb:{ ok:`Brilliant! "${h.ans}" is correct. ${h.hint}`,
+           no:`The answer is "${h.ans}". ${h.wrong}` }
+    });
+  });
+
+  // — Synonyms
+  SYNONYMS.forEach(s => {
+    if (used.has(s.id)) return;
+    qs.push({
+      id:s.id, subject:'english', topic:'Synonyms',
+      text:`Which word has a <strong>similar meaning</strong> (synonym) to "<strong>${s.word}</strong>"?`,
+      options: shuffle([s.right, ...s.wrongs]),
+      answer:s.right, inputType:'multiple',
+      hint:`A synonym is a word with a similar meaning. Think of other words for "${s.word}".`,
+      fb:{ ok:`Brilliant! "${s.right}" is a synonym of "${s.word}" — they mean similar things!`,
+           no:`"${s.right}" is a synonym of "${s.word}". Both words have a similar meaning.` }
+    });
+  });
+
+  // — Comprehension
+  COMPREHENSIONS.forEach(comp => {
+    comp.qs.forEach(q => {
+      if (used.has(q.id)) return;
+      qs.push({
+        id:q.id, subject:'english', topic:'Comprehension',
+        passageTitle:comp.title, passageText:comp.passage,
+        text:q.text,
+        options:q.opts||null,
+        answer:q.ans, altAnswers:q.alt||[],
+        inputType:q.opts?'multiple':'text',
+        hint:q.hint,
+        fb:{ ok:q.ok, no:q.no }
+      });
+    });
+  });
+
+  // — Sentence types
+  SENT_TYPES.forEach(st => {
+    if (used.has(st.id)) return;
+    qs.push({
+      id:st.id, subject:'english', topic:'Sentence Types',
+      text:`What type of sentence is this?<br><em>"${st.s}"</em>`,
+      options:st.opts, answer:st.ans, inputType:'multiple',
+      hint:st.hint,
+      fb:{ ok:`That's right! It's a ${st.ans}. ${st.exp}`,
+           no:`It's a ${st.ans}. ${st.exp}` }
+    });
+  });
+
+  // — Apostrophes
+  APOSTROPHE_QS.forEach(a => {
+    if (used.has(a.id)) return;
+    qs.push({
+      id:a.id, subject:'english', topic:'Apostrophes',
+      text:a.text, options:a.opts, answer:a.ans, inputType:'multiple',
+      hint:a.hint,
+      fb:{ ok:a.ok, no:a.no }
+    });
+  });
+
+  // — Prefixes
+  PREFIXES.forEach(p => {
+    if (used.has(p.id)) return;
+    qs.push({
+      id:p.id, subject:'english', topic:'Prefixes',
+      text:`Add the prefix <strong>${p.prefix}-</strong> to the word "<strong>${p.word}</strong>" to make a word meaning "<em>${p.meaning}</em>".`,
+      options:shuffle([...p.opts]), answer:p.ans, inputType:'multiple',
+      hint:`A prefix goes at the START of a word. "${p.prefix}" + "${p.word}" = ?`,
+      fb:{ ok:`Brilliant! ${p.prefix}+${p.word} = ${p.ans}, meaning ${p.meaning}!`,
+           no:`The answer is "${p.ans}". The prefix "${p.prefix}-" goes at the start of "${p.word}".` }
+    });
+  });
+
+  return qs;
+}
+
+// ════════════════════════════════════════════════════════
+//  RENDER QUESTION
+// ════════════════════════════════════════════════════════
+
+let _selectedOpt = null;
+
+function renderQuestion(idx) {
+  const q = SES.questions[idx];
+  if (!q) return;
+  SES.hintUsed = false;
+  _selectedOpt = null;
+
+  // Progress UI
+  document.getElementById('q-num-display').textContent = idx+1;
+  document.getElementById('session-bar').style.width = ((idx+1)*10)+'%';
+  document.getElementById('session-score').textContent = `Score: ${SES.score}/${idx}`;
+  document.getElementById('q-badge').textContent = `Q${idx+1}`;
+
+  // Subject badge
+  const subj = document.getElementById('q-subj-badge');
+  if (q.subject==='maths') { subj.textContent=`🔢 ${q.topic||'Maths'}`; subj.className='subject-badge badge-maths'; }
+  else { subj.textContent=`📚 ${q.topic||'English'}`; subj.className='subject-badge badge-english'; }
+
+  // Question text
+  document.getElementById('q-text').innerHTML = q.text;
+
+  // Passage
+  const passageEl = document.getElementById('q-passage');
+  if (q.passageText) {
+    passageEl.style.display='block';
+    passageEl.innerHTML=`<span class="passage-title">📖 Read the passage: ${q.passageTitle}</span>${q.passageText}`;
+  } else { passageEl.style.display='none'; }
+
+  // Answer area
+  const optsEl = document.getElementById('q-options');
+  const inputWrap = document.getElementById('q-input-wrap');
+  if (q.inputType==='multiple' && q.options) {
+    optsEl.style.display='grid';
+    inputWrap.style.display='none';
+    optsEl.innerHTML = q.options.map(opt=>
+      `<button class="opt-btn" onclick="pickOption(this,'${escQ(opt)}')">${opt}</button>`
+    ).join('');
+  } else {
+    optsEl.style.display='none';
+    inputWrap.style.display='block';
+    const inp = document.getElementById('q-input');
+    inp.value=''; inp.disabled=false;
+    setTimeout(()=>inp.focus(),100);
+  }
+
+  // Reset feedback & buttons
+  document.getElementById('q-feedback').style.display='none';
+  document.getElementById('q-hint').style.display='none';
+  show('submit-btn'); hide('next-btn');
+  document.getElementById('submit-btn').disabled=false;
+  document.getElementById('hint-btn').style.display='';
+}
+
+function escQ(s){ return s.replace(/'/g,"\\'"); }
+
+function pickOption(btn, val) {
+  document.querySelectorAll('.opt-btn').forEach(b=>b.classList.remove('selected'));
+  btn.classList.add('selected');
+  _selectedOpt = val;
+}
+
+function revealHint() {
+  const q = SES.questions[SES.idx];
+  const hintEl = document.getElementById('q-hint');
+  hintEl.textContent = '💡 ' + q.hint;
+  hintEl.style.display='block';
+  SES.hintUsed=true;
+}
+
+function submitAnswer() {
+  const q = SES.questions[SES.idx];
+  let userAns = '';
+  if (q.inputType==='multiple') {
+    if (!_selectedOpt) { toast('Please select an answer! 👆'); return; }
+    userAns = _selectedOpt;
+  } else {
+    userAns = document.getElementById('q-input').value.trim();
+    if (!userAns) { toast('Please type your answer! ✏️'); return; }
+  }
+
+  const correct = checkAns(q, userAns);
+  if (correct) SES.score++;
+
+  SES.answers.push({ qid:q.id, question:q.text, userAns, correctAns:q.answer, correct, hintUsed:SES.hintUsed });
+
+  // Update score display
+  document.getElementById('session-score').textContent = `Score: ${SES.score}/${SES.idx+1}`;
+
+  // Highlight options
+  if (q.inputType==='multiple') {
+    document.querySelectorAll('.opt-btn').forEach(btn=>{
+      btn.disabled=true;
+      const t=btn.textContent.trim();
+      if (t===q.answer) btn.classList.add('reveal-correct');
+      else if (!correct && t===userAns) btn.classList.add('reveal-wrong');
+      btn.classList.remove('selected');
+    });
+  } else {
+    document.getElementById('q-input').disabled=true;
+  }
+
+  // Show feedback
+  const fbEl = document.getElementById('q-feedback');
+  fbEl.style.display='block';
+  const titles_ok=['Amazing! 🌟','Brilliant! ⭐','Excellent! 🎯','Fantastic! 🏆','Super! 💫','Spot on! 🎉','Well done! 👏','Outstanding! ✨'];
+  const titleOk=titles_ok[Math.floor(Math.random()*titles_ok.length)];
+  fbEl.innerHTML = `<div class="feedback-box ${correct?'fb-correct':'fb-incorrect'}">
+    <div class="fb-icon">${correct?'🌟':'📚'}</div>
+    <div class="fb-title">${correct?titleOk:'Keep Going!'}</div>
+    <div class="fb-body">${correct?q.fb.ok:q.fb.no}</div>
+    ${!correct?`<div class="correct-answer-line">✓ Correct answer: <span>${q.answer}</span></div>`:''}
+  </div>`;
+
+  // Swap buttons
+  document.getElementById('submit-btn').style.display='none';
+  document.getElementById('hint-btn').style.display='none';
+  const nxt = document.getElementById('next-btn');
+  nxt.style.display='inline-block';
+  nxt.textContent = SES.idx>=9 ? 'See Results 🎉' : 'Next Question →';
+  _selectedOpt=null;
+}
+
+function checkAns(q, ua) {
+  const norm = s => s.toString().toLowerCase().trim().replace(/[.!?]$/,'').replace(/\s+/g,' ');
+  if (norm(ua)===norm(q.answer)) return true;
+  if (q.altAnswers) for (const alt of q.altAnswers) if (norm(ua)===norm(alt)) return true;
+  // Numeric check
+  const n1=parseFloat(ua.replace(/[^0-9.]/g,'')), n2=parseFloat(q.answer.replace(/[^0-9.]/g,''));
+  if (!isNaN(n1)&&!isNaN(n2)&&n1===n2) return true;
+  return false;
+}
+
+function nextQ() {
+  SES.idx++;
+  if (SES.idx>=10) finishSession();
+  else renderQuestion(SES.idx);
+}
+
+// ════════════════════════════════════════════════════════
+//  FINISH SESSION
+// ════════════════════════════════════════════════════════
+
+function finishSession() {
+  const user = LS.currentUser();
+  if (!user) return;
+
+  // Mark used questions
+  const newUsed = SES.answers.map(a=>a.qid);
+  user.usedQuestions = [...(user.usedQuestions||[]), ...newUsed];
+  user.totalCorrect = (user.totalCorrect||0) + SES.score;
+  user.totalAttempted = (user.totalAttempted||0) + 10;
+  user.sessions = [...(user.sessions||[]), {
+    date:new Date().toISOString(), type:SES.type,
+    correct:SES.score, answers:SES.answers
+  }];
+  LS.saveUser(user);
+
+  // Show results
+  const pct = Math.round(SES.score/10*100);
+  const [title,subtitle,stars] = pct===100
+    ? ['Perfect Score! 🏆🏆','You got EVERY question right! Absolutely incredible!','⭐⭐⭐']
+    : pct>=80 ? ['Amazing Work! ⭐','You did brilliantly! Keep up the fantastic effort!','⭐⭐⭐']
+    : pct>=60 ? ['Well Done! 👏','Great effort! Review the ones you missed to improve!','⭐⭐']
+    : pct>=40 ? ['Good Try! 💪','You\'re learning! Read the feedback and try again!','⭐']
+    : ['Keep Practising! 📚','Don\'t give up — every session makes you better!','⭐'];
+
+  document.getElementById('res-title').textContent=title;
+  document.getElementById('res-subtitle').textContent=subtitle;
+  document.getElementById('res-stars').textContent=stars;
+  document.getElementById('res-score').textContent=`${SES.score}/10`;
+  document.getElementById('res-correct').textContent=SES.score;
+  document.getElementById('res-wrong').textContent=10-SES.score;
+  document.getElementById('res-pct').textContent=pct+'%';
+
+  document.getElementById('res-detail').innerHTML = SES.answers.map((a,i)=>`
+    <div class="result-item ${a.correct?'result-correct-row':'result-incorrect-row'}">
+      <div style="display:flex;gap:10px;align-items:flex-start">
+        <span style="font-size:1.3em;min-width:28px">${a.correct?'✅':'❌'}</span>
+        <div style="flex:1">
+          <div style="font-weight:800;font-size:0.93em;margin-bottom:3px">Q${i+1}: ${stripHtml(a.question).slice(0,90)}${stripHtml(a.question).length>90?'…':''}</div>
+          ${!a.correct?`<div style="font-size:0.87em;color:#666">Your answer: <span style="color:#c0392b;font-weight:700">${a.userAns}</span> &nbsp;|&nbsp; Correct: <span style="color:#27ae60;font-weight:700">${a.correctAns}</span></div>`:''}
+          ${a.hintUsed?`<div style="font-size:0.8em;color:#888;margin-top:2px">💡 Hint used</div>`:''}
+        </div>
+      </div>
+    </div>`).join('');
+
+  showScreen('screen-results');
+}
+
+// ════════════════════════════════════════════════════════
+//  HELPERS
+// ════════════════════════════════════════════════════════
+
+function show(id,txt){ const el=document.getElementById(id); if(txt!==undefined)el.textContent=txt; el.style.display='block'; }
+function hide(id){ document.getElementById(id).style.display='none'; }
+function stripHtml(s){ return s.replace(/<[^>]*>/g,''); }
+function toast(msg){
+  const t=document.createElement('div'); t.className='toast'; t.textContent=msg;
+  document.body.appendChild(t); setTimeout(()=>t.remove(),2600);
+}
+
+// ════════════════════════════════════════════════════════
+//  INIT
+// ════════════════════════════════════════════════════════
+
+document.addEventListener('DOMContentLoaded',()=>{
+  // Auto-login if session exists
+  const user = LS.currentUser();
+  if (user) showDashboard();
+
+  // Keyboard shortcuts
+  document.getElementById('login-pass').addEventListener('keydown',e=>{ if(e.key==='Enter')doLogin(); });
+  document.getElementById('reg-pass2').addEventListener('keydown',e=>{ if(e.key==='Enter')doRegister(); });
+  document.getElementById('q-input').addEventListener('keydown',e=>{
+    if (e.key==='Enter'){
+      const s=document.getElementById('submit-btn'), n=document.getElementById('next-btn');
+      if(s.style.display!=='none')submitAnswer();
+      else if(n.style.display!=='none')nextQ();
+    }
+  });
+});
+</script>
+</body>
+</html>
