@@ -1,22 +1,46 @@
 # LearnStar ⭐
 
-A KS2 Maths & English practice website for 8-year-olds.
+KS2 Maths & English practice for 8-year-olds, with tutor/admin dashboard.
 
 ## Features
 
-- **User accounts** — register, log in, track progress across sessions
-- **KS2 Maths** — Addition, Subtraction, Times Tables, Division, Rounding, Place Value, Fractions, Word Problems
-- **KS2 English** — Word Types, Homophones, Synonyms, Comprehension, Sentence Types, Apostrophes, Prefixes
-- **Auto-marking** — every answer is checked and constructive feedback is given instantly
-- **Never repeats** — questions already answered are never shown again to the same user
-- **Achievements** — unlock badges as you complete more sessions
+- **Student accounts** — register, log in from any device, progress saved server-side
+- **10 questions per topic, all on one page** — students answer a full set before submitting
+- **Auto-marking and feedback** — every answer marked instantly with constructive explanation
+- **Never repeats** — used question IDs tracked per student
+- **Admin dashboard** — see all students, session history, topic performance, and progress charts
+- **Separate admin login** at `/admin`
 
-## How to use
+## Topics
 
-Just open `index.html` in any web browser — no installation or server required.
+**Maths:** Addition · Subtraction · Times Tables · Division · Rounding · Place Value · Fractions · Word Problems
 
-All user data (accounts, progress, results) is stored in the browser's localStorage on the device.
+**English:** Word Types · Homophones · Synonyms · Comprehension · Sentence Types · Apostrophes · Prefixes
 
-## Deployment
+## Running locally
 
-This is a single-file static site. It can be hosted on any static hosting provider (Render, Netlify, GitHub Pages, etc.) with no build step required.
+```bash
+pip install -r requirements.txt
+python app.py
+```
+
+Visit http://localhost:5000 — the SQLite database is created automatically.
+
+## Deploying to Render
+
+1. Push this repo to GitHub
+2. On Render: **New → Web Service**, connect the repo
+3. Set **Build Command**: `pip install -r requirements.txt`
+4. Set **Start Command**: `gunicorn app:app`
+5. Add environment variables:
+   - `SECRET_KEY` — a long random string
+   - `ADMIN_PASSWORD` — your chosen admin password
+   - `DATABASE_URL` — auto-filled if you add a Render PostgreSQL database
+
+## Environment variables
+
+| Variable | Description | Default |
+|---|---|---|
+| `SECRET_KEY` | Flask session secret | `learnstar-dev-change-in-prod` |
+| `ADMIN_PASSWORD` | Password for `/admin` login | `learnstar-admin` |
+| `DATABASE_URL` | PostgreSQL URL (Render sets this automatically) | SQLite locally |

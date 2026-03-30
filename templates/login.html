@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}Log In{% endblock %}
+{% block body %}
+<div class="auth-wrap">
+  <div class="auth-card">
+    <div class="auth-logo">⭐ LearnStar</div>
+    <h2>Welcome Back! 👋</h2>
+    <p class="auth-sub">Log in to continue your learning journey</p>
+
+    {% if error %}<div class="alert alert-error">{{ error }}</div>{% endif %}
+
+    <form method="POST">
+      <div class="field">
+        <label>Your Name</label>
+        <input type="text" name="username" placeholder="Enter your name" required autocomplete="username">
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input type="password" name="password" placeholder="Enter your password" required autocomplete="current-password">
+      </div>
+      <button type="submit" class="btn btn-primary btn-full">Log In 🚀</button>
+    </form>
+
+    <p class="auth-switch">New here? <a href="{{ url_for('register') }}">Create a free account!</a></p>
+  </div>
+</div>
+{% endblock %}

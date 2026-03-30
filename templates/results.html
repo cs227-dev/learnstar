@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+{% block title %}Results — {{ session.topic }}{% endblock %}
+{% block body %}
+<div class="page-wrap">
+
+  <nav class="top-nav">
+    <span class="nav-brand">⭐ LearnStar</span>
+    <a href="{{ url_for('dashboard') }}" class="btn btn-ghost">← Dashboard</a>
+  </nav>
+
+  <div class="content">
+
+    <!-- Score banner -->
+    <div class="score-banner">
+      <div class="score-stars">
+        {% if pct == 100 %}⭐⭐⭐
+        {% elif pct >= 70 %}⭐⭐⭐
+        {% elif pct >= 50 %}⭐⭐
+        {% else %}⭐{% endif %}
+      </div>
+      <div class="score-big">{{ session.score }}/{{ session.total }}</div>
+      <div class="score-topic">{{ session.topic }}</div>
+      <div class="score-msg">
+        {% if pct == 100 %}Perfect score! You got every question right! 🏆
+        {% elif pct >= 80 %}Amazing work! Keep it up! 🌟
+        {% elif pct >= 60 %}Well done — great effort! 👏
+        {% elif pct >= 40 %}Good try! Read the feedback below to improve. 💪
+        {% else %}Keep practising — every session makes you better! 📚{% endif %}
+      </div>
+    </div>
+
+    <!-- Summary strip -->
+    <div class="stats-strip">
+      <div class="stat"><div class="stat-n green">{{ session.score }}</div><div class="stat-l">Correct ✓</div></div>
+      <div class="stat"><div class="stat-n red">{{ session.total - session.score }}</div><div class="stat-l">To Review 📖</div></div>
+      <div class="stat"><div class="stat-n">{{ pct }}%</div><div class="stat-l">Score</div></div>
+    </div>
+
+    <!-- Question review — all 10 on page -->
+    <div class="card">
+      <h2 class="card-title">📝 Question by Question Review</h2>
+
+      {% for q in questions %}
+      <div class="result-item {% if q.is_correct %}result-correct{% else %}result-incorrect{% endif %}">
+
+        <div class="result-header">
+          <span class="result-num">Q{{ q.position }}</span>
+          <span class="result-icon">{% if q.is_correct %}✅{% else %}❌{% endif %}</span>
+          {% if q.hint_used %}<span class="hint-used-badge">💡 Hint used</span>{% endif %}
+        </div>
+
+        <!-- Passage (comprehension) -->
+        {% if q.get('passage_text') %}
+        <details class="passage-toggle">
+          <summary>📖 {{ q.passage_title }} — click to read</summary>
+          <div class="passage-box passage-compact">{{ q.passage_text }}</div>
+        </details>
+        {% endif %}
+
+        <div class="result-question">{{ q.text | safe }}</div>
+
+        <div class="result-answers">
+          <span class="answer-label your-answer {% if q.is_correct %}correct{% else %}wrong{% endif %}">
+            Your answer: <strong>{{ q.user_answer or '(no answer)' }}</strong>
+          </span>
+          {% if not q.is_correct %}
+          <span class="answer-label correct-answer">
+            Correct answer: <strong>{{ q.answer }}</strong>
+          </span>
+          {% endif %}
+        </div>
+
+        <div class="result-feedback">
+          {% if q.is_correct %}
+            {{ q.feedback_correct }}
+          {% else %}
+            {{ q.feedback_incorrect }}
+          {% endif %}
+        </div>
+
+      </div><!-- /result-item -->
+      {% endfor %}
+    </div>
+
+    <!-- Actions -->
+    <div class="actions-row">
+      <a href="{{ url_for('dashboard') }}" class="btn btn-outline">🏠 Back to Dashboard</a>
+      <form method="POST" action="{{ url_for('start_session') }}" style="display:inline">
+        <input type="hidden" name="topic" value="{{ session.topic }}">
+        <button type="submit" class="btn btn-primary">🔄 Try {{ session.topic }} Again</button>
+      </form>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

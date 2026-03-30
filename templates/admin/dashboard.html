@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block body %}
+<div class="page-wrap admin-page">
+
+  <nav class="top-nav admin-nav">
+    <span class="nav-brand">🔐 LearnStar Admin</span>
+    <a href="{{ url_for('admin_logout') }}" class="btn btn-ghost">Logout</a>
+  </nav>
+
+  <div class="content">
+    <h1 class="page-title">Tutor Dashboard</h1>
+
+    <!-- Headline stats -->
+    <div class="stats-strip">
+      <div class="stat">
+        <div class="stat-n">{{ total_students }}</div>
+        <div class="stat-l">Students</div>
+      </div>
+      <div class="stat">
+        <div class="stat-n">{{ total_sessions }}</div>
+        <div class="stat-l">Total Sessions</div>
+      </div>
+      <div class="stat">
+        <div class="stat-n">{{ overall_avg }}%</div>
+        <div class="stat-l">Overall Average</div>
+      </div>
+    </div>
+
+    <!-- Students table -->
+    <div class="card">
+      <h2 class="card-title">All Students</h2>
+
+      {% if rows %}
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Student</th>
+            <th>Sessions</th>
+            <th>Avg Score</th>
+            <th>Last Active</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in rows %}
+          <tr>
+            <td><strong>{{ row.user.display_name }}</strong></td>
+            <td>{{ row.sessions }}</td>
+            <td>
+              <span class="pill {% if row.avg >= 80 %}pill-high{% elif row.avg >= 50 %}pill-mid{% else %}pill-low{% endif %}">
+                {{ row.avg }}%
+              </span>
+            </td>
+            <td>
+              {% if row.last_active %}
+                {{ row.last_active.strftime('%-d %b %Y') }}
+              {% else %}
+                <span style="color:#aaa">Never</span>
+              {% endif %}
+            </td>
+            <td>
+              <a href="{{ url_for('admin_student', student_id=row.user.id) }}"
+                 class="btn btn-sm btn-outline">View →</a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <p class="empty-state">No students have registered yet.</p>
+      {% endif %}
+    </div>
+
+  </div>
+</div>
+{% endblock %}

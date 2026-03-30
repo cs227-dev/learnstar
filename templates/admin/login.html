@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}Admin Login{% endblock %}
+{% block body %}
+<div class="auth-wrap">
+  <div class="auth-card">
+    <div class="auth-logo">🔐 LearnStar Admin</div>
+    <h2>Tutor / Admin Login</h2>
+    <p class="auth-sub">Enter the admin password to access the dashboard</p>
+
+    {% if error %}<div class="alert alert-error">{{ error }}</div>{% endif %}
+
+    <form method="POST">
+      <div class="field">
+        <label>Admin Password</label>
+        <input type="password" name="password" placeholder="Enter admin password" required autofocus>
+      </div>
+      <button type="submit" class="btn btn-primary btn-full">Sign In →</button>
+    </form>
+
+    <p class="auth-switch"><a href="{{ url_for('login') }}">← Student login</a></p>
+  </div>
+</div>
+{% endblock %}

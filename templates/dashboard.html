@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block body %}
+<div class="page-wrap">
+
+  <!-- Nav -->
+  <nav class="top-nav">
+    <span class="nav-brand">⭐ LearnStar</span>
+    <span class="nav-user">Hi, <strong>{{ user.display_name }}</strong>!</span>
+    <a href="{{ url_for('logout') }}" class="btn btn-ghost">Logout</a>
+  </nav>
+
+  <div class="content">
+
+    <!-- Stats strip -->
+    <div class="stats-strip">
+      <div class="stat">
+        <div class="stat-n">{{ total_sessions }}</div>
+        <div class="stat-l">Sessions Done</div>
+      </div>
+      <div class="stat">
+        <div class="stat-n">{{ total_correct }}</div>
+        <div class="stat-l">Correct Answers</div>
+      </div>
+      <div class="stat">
+        <div class="stat-n">{{ avg_score }}%</div>
+        <div class="stat-l">Average Score</div>
+      </div>
+    </div>
+
+    <!-- Topic picker -->
+    <div class="card">
+      <h2 class="card-title">Choose a Topic to Practise</h2>
+      <p class="card-sub">Each session gives you 10 questions on one topic. You'll never see the same question twice!</p>
+
+      <h3 class="subject-heading">🔢 Maths</h3>
+      <div class="topic-grid">
+        {% for topic in topics.maths %}
+        <form method="POST" action="{{ url_for('start_session') }}">
+          <input type="hidden" name="topic" value="{{ topic }}">
+          {% set stats = topic_stats.get(topic) %}
+          <button type="submit" class="topic-btn topic-maths">
+            <span class="topic-name">{{ topic }}</span>
+            {% if stats %}
+            <span class="topic-pct {% if stats.pct >= 80 %}pct-high{% elif stats.pct >= 50 %}pct-mid{% else %}pct-low{% endif %}">
+              {{ stats.pct }}%
+            </span>
+            {% endif %}
+          </button>
+        </form>
+        {% endfor %}
+      </div>
+
+      <h3 class="subject-heading">📚 English</h3>
+      <div class="topic-grid">
+        {% for topic in topics.english %}
+        <form method="POST" action="{{ url_for('start_session') }}">
+          <input type="hidden" name="topic" value="{{ topic }}">
+          {% set stats = topic_stats.get(topic) %}
+          <button type="submit" class="topic-btn topic-english">
+            <span class="topic-name">{{ topic }}</span>
+            {% if stats %}
+            <span class="topic-pct {% if stats.pct >= 80 %}pct-high{% elif stats.pct >= 50 %}pct-mid{% else %}pct-low{% endif %}">
+              {{ stats.pct }}%
+            </span>
+            {% endif %}
+          </button>
+        </form>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Recent sessions -->
+    {% if sessions %}
+    <div class="card">
+      <h2 class="card-title">📈 Recent Sessions</h2>
+      <table class="data-table">
+        <thead>
+          <tr><th>Date</th><th>Topic</th><th>Score</th><th>Result</th></tr>
+        </thead>
+        <tbody>
+          {% for s in sessions %}
+          {% set pct = (s.score / s.total * 100) | round | int %}
+          <tr>
+            <td>{{ s.created_at.strftime('%-d %b %Y') }}</td>
+            <td>{{ s.topic }}</td>
+            <td><strong>{{ s.score }}/{{ s.total }}</strong></td>
+            <td>
+              <span class="pill {% if pct >= 80 %}pill-high{% elif pct >= 50 %}pill-mid{% else %}pill-low{% endif %}">
+                {{ pct }}%
+              </span>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% endif %}
+
+  </div><!-- /content -->
+</div>
+{% endblock %}
