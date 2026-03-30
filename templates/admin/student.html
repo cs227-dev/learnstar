@@ -18,14 +18,61 @@
     <h1 class="page-title">{{ student.display_name }}</h1>
     <p class="page-sub">Joined {{ student.created_at.strftime('%-d %B %Y') }}</p>
 
-    <!-- Summary stats -->
+    <!-- ── Summary stats ─────────────────────────────────────────────── -->
     <div class="stats-strip">
-      <div class="stat"><div class="stat-n">{{ total_sessions }}</div><div class="stat-l">Sessions</div></div>
-      <div class="stat"><div class="stat-n">{{ total_correct }}</div><div class="stat-l">Correct Answers</div></div>
-      <div class="stat"><div class="stat-n">{{ avg_score }}%</div><div class="stat-l">Average Score</div></div>
+      <div class="stat">
+        <div class="stat-n">{{ total_sessions }}</div>
+        <div class="stat-l">Sessions</div>
+      </div>
+      <div class="stat">
+        <div class="stat-n">{{ total_correct }}</div>
+        <div class="stat-l">Correct Answers</div>
+      </div>
+      <div class="stat">
+        <div class="stat-n">{{ avg_score }}%</div>
+        <div class="stat-l">Average Score</div>
+      </div>
+      <div class="stat">
+        <div class="stat-n trend-{{ trend }}">
+          {% if trend == 'improving' %}↑ Improving
+          {% elif trend == 'declining' %}↓ Declining
+          {% elif trend == 'stable' %}→ Steady
+          {% else %}— New
+          {% endif %}
+        </div>
+        <div class="stat-l">Overall Trend</div>
+      </div>
     </div>
 
-    <!-- Progress chart -->
+    <!-- ── Insights ──────────────────────────────────────────────────── -->
+    {% if insights %}
+    <div class="card">
+      <h2 class="card-title">🔎 Insights</h2>
+      <div class="insights-list">
+        {% for ins in insights %}
+        <div class="insight-row insight-{{ ins.type }}">
+          <span class="insight-icon">
+            {% if ins.type == 'positive' %}✅
+            {% elif ins.type == 'warning' %}⚠️
+            {% else %}💡
+            {% endif %}
+          </span>
+          <span class="insight-text">{{ ins.text }}</span>
+        </div>
+        {% endfor %}
+      </div>
+
+      {% if hint_count > 0 %}
+      <div class="hint-stats-row">
+        <span class="hint-stat-badge">💡 Hints used on {{ hint_rate }}% of questions</span>
+        <span class="hint-stat-badge">With hint: {{ hint_acc }}% correct</span>
+        <span class="hint-stat-badge">Without hint: {{ no_hint_acc }}% correct</span>
+      </div>
+      {% endif %}
+    </div>
+    {% endif %}
+
+    <!-- ── Progress chart ────────────────────────────────────────────── -->
     {% if sessions %}
     <div class="card">
       <h2 class="card-title">📈 Progress Over Time</h2>
@@ -35,7 +82,7 @@
     </div>
     {% endif %}
 
-    <!-- Topic breakdown -->
+    <!-- ── Topic breakdown ───────────────────────────────────────────── -->
     {% if topic_stats %}
     <div class="card">
       <h2 class="card-title">📊 Topic Performance</h2>
@@ -47,49 +94,76 @@
             <div class="topic-bar {% if stats.pct >= 80 %}bar-high{% elif stats.pct >= 50 %}bar-mid{% else %}bar-low{% endif %}"
                  style="width: {{ stats.pct }}%"></div>
           </div>
-          <span class="topic-pct-cell
-            {% if stats.pct >= 80 %}text-high{% elif stats.pct >= 50 %}text-mid{% else %}text-low{% endif %}">
+          <span class="topic-pct-cell {% if stats.pct >= 80 %}text-high{% elif stats.pct >= 50 %}text-mid{% else %}text-low{% endif %}">
             {{ stats.pct }}%
           </span>
+          {% if stats.trend is not none %}
+            <span class="topic-trend {% if stats.trend >= 5 %}trend-improving{% elif stats.trend <= -5 %}trend-declining{% else %}trend-stable{% endif %}">
+              {% if stats.trend >= 5 %}↑ +{{ stats.trend }}%
+              {% elif stats.trend <= -5 %}↓ {{ stats.trend }}%
+              {% else %}→{% endif %}
+            </span>
+          {% else %}
+            <span class="topic-trend trend-stable">—</span>
+          {% endif %}
           <span class="topic-sessions-cell">({{ stats.sessions }} session{% if stats.sessions != 1 %}s{% endif %})</span>
         </div>
         {% endfor %}
       </div>
+      <p class="card-sub" style="margin-top:10px">Trend arrows show change from first to most recent session on that topic.</p>
     </div>
     {% endif %}
 
-    <!-- Session detail (last 5) -->
+    <!-- ── All sessions Q&A ──────────────────────────────────────────── -->
     {% if session_details %}
     <div class="card">
-      <h2 class="card-title">🔍 Recent Session Detail</h2>
-      <p class="card-sub">Showing the last {{ session_details | length }} completed sessions.</p>
+      <h2 class="card-title">🗂 All Sessions</h2>
+      <p class="card-sub">{{ session_details | length }} completed session{% if session_details | length != 1 %}s{% endif %}, most recent first. Click any session to expand all questions and answers.</p>
 
       {% for detail in session_details %}
       {% set s = detail.session %}
       {% set pct = (s.score / s.total * 100) | round | int %}
+      {% set hint_n = detail.questions | selectattr('hint_used') | list | length %}
+
       <details class="session-detail-block">
         <summary class="session-detail-summary">
-          <span>{{ s.created_at.strftime('%-d %b %Y') }} — <strong>{{ s.topic }}</strong></span>
-          <span class="pill {% if pct >= 80 %}pill-high{% elif pct >= 50 %}pill-mid{% else %}pill-low{% endif %}">
-            {{ s.score }}/{{ s.total }} ({{ pct }}%)
+          <span class="session-summary-left">
+            <span class="session-date">{{ s.created_at.strftime('%-d %b %Y') }}</span>
+            <strong>{{ s.topic }}</strong>
+          </span>
+          <span class="session-summary-right">
+            {% if hint_n > 0 %}
+            <span class="hint-badge-small">💡 {{ hint_n }}</span>
+            {% endif %}
+            <span class="pill {% if pct >= 80 %}pill-high{% elif pct >= 50 %}pill-mid{% else %}pill-low{% endif %}">
+              {{ s.score }}/{{ s.total }} · {{ pct }}%
+            </span>
           </span>
         </summary>
 
         <div class="session-qs">
-          {% for q in detail.questions %}
-          <div class="sq-row {% if q.is_correct %}sq-correct{% else %}sq-incorrect{% endif %}">
-            <span class="sq-icon">{% if q.is_correct %}✅{% else %}❌{% endif %}</span>
-            <div class="sq-body">
-              <div class="sq-text">{{ q.text | safe | striptags | truncate(100) }}</div>
-              {% if not q.is_correct %}
-              <div class="sq-answers">
-                Student answered: <span class="wrong-ans">{{ q.user_answer or '(blank)' }}</span>
-                &nbsp;|&nbsp; Correct: <span class="correct-ans">{{ q.correct_answer }}</span>
-              </div>
-              <div class="sq-feedback">{{ q.feedback }}</div>
-              {% endif %}
-            </div>
+          <div class="sq-header-row">
+            <span class="sq-col-q">Question</span>
+            <span class="sq-col-ans">Student's answer</span>
+            <span class="sq-col-correct">Correct answer</span>
           </div>
+          {% for q in detail.questions %}
+          <div class="sq-row-full {% if q.is_correct %}sq-correct{% else %}sq-incorrect{% endif %}">
+            <span class="sq-result-icon">{% if q.is_correct %}✅{% else %}❌{% endif %}{% if q.hint_used %} <span class="sq-hint-flag" title="Hint was used">💡</span>{% endif %}</span>
+            <span class="sq-col-q sq-text-cell">{{ q.text | safe | striptags }}</span>
+            <span class="sq-col-ans {% if not q.is_correct %}wrong-ans{% else %}right-ans{% endif %}">
+              {{ q.user_answer or '(no answer)' }}
+            </span>
+            <span class="sq-col-correct correct-ans">
+              {% if not q.is_correct %}{{ q.correct_answer }}{% else %}&check;{% endif %}
+            </span>
+          </div>
+          {% if not q.is_correct and q.feedback %}
+          <div class="sq-feedback-row">
+            <span></span>
+            <span class="sq-feedback" style="grid-column: 2 / 5">{{ q.feedback }}</span>
+          </div>
+          {% endif %}
           {% endfor %}
         </div>
       </details>
@@ -133,7 +207,7 @@ if (labels.length > 0) {
         tooltip: {
           callbacks: {
             title: (items) => topics[items[0].dataIndex],
-            label: (item) => `Score: ${item.raw}%`,
+            label: (item)  => 'Score: ' + item.raw + '%',
           }
         }
       },

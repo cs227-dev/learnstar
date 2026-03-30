@@ -471,6 +471,7 @@ body {
 .bar-low  { background: linear-gradient(90deg, #ff6b6b, #ee0979); }
 .topic-pct-cell     { min-width: 42px; text-align: right; font-weight: 900; font-size: 0.9em; }
 .topic-sessions-cell{ font-size: 0.8em; color: #aaa; min-width: 70px; }
+.topic-trend        { min-width: 58px; text-align: right; font-size: 0.82em; font-weight: 800; }
 .text-high { color: #155724; }
 .text-mid  { color: #856404; }
 .text-low  { color: #721c24; }
@@ -498,23 +499,96 @@ body {
 details[open] .session-detail-summary::before { content: '▼  '; }
 .session-detail-summary:hover { background: #f5f0ff; }
 
-.session-qs { padding: 6px 0; }
-.sq-row {
+/* Insights panel */
+.insights-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+.insight-row {
   display: flex;
-  gap: 12px;
-  padding: 11px 18px;
-  border-top: 1px solid #f0f0f0;
   align-items: flex-start;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 0.9em;
+  font-weight: 600;
 }
-.sq-correct  { background: #f9fffb; }
-.sq-incorrect{ background: #fffef5; }
-.sq-icon { font-size: 1.05em; flex-shrink: 0; margin-top: 1px; }
-.sq-body { flex: 1; font-size: 0.87em; }
-.sq-text { font-weight: 700; color: #333; margin-bottom: 4px; }
-.sq-answers { color: #666; margin-bottom: 4px; }
-.wrong-ans   { color: #c0392b; font-weight: 800; }
-.correct-ans { color: #27ae60; font-weight: 800; }
-.sq-feedback { color: #555; font-style: italic; }
+.insight-positive { background: #f0fff4; border-left: 4px solid #28a745; color: #1a5c2e; }
+.insight-warning  { background: #fff8e1; border-left: 4px solid #ffc107; color: #6b4c00; }
+.insight-neutral  { background: #f0e8ff; border-left: 4px solid #764ba2; color: #3d2060; }
+.insight-icon { font-size: 1.1em; flex-shrink: 0; }
+.insight-text { line-height: 1.5; }
+.hint-stats-row {
+  display: flex; gap: 10px; flex-wrap: wrap; margin-top: 4px;
+}
+.hint-stat-badge {
+  background: #fff3cd; color: #856404;
+  border-radius: 50px; padding: 3px 12px;
+  font-size: 0.82em; font-weight: 700;
+}
+
+/* Trend indicators */
+.trend-improving { color: #28a745; }
+.trend-declining { color: #dc3545; }
+.trend-stable    { color: #6c757d; }
+.trend-new       { color: #764ba2; }
+.topic-trend {
+  font-size: 0.82em; font-weight: 800; min-width: 54px; text-align: right;
+}
+
+/* Session summary layout */
+.session-summary-left  { display: flex; align-items: center; gap: 10px; flex: 1; }
+.session-summary-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.session-date { color: #888; font-size: 0.85em; white-space: nowrap; }
+.hint-badge-small {
+  background: #fff3cd; color: #856404;
+  border-radius: 50px; padding: 2px 8px;
+  font-size: 0.8em; font-weight: 700;
+}
+
+/* Q&A table layout */
+.session-qs { padding: 0; }
+.sq-header-row {
+  display: grid;
+  grid-template-columns: 1fr 180px 180px;
+  gap: 0;
+  padding: 8px 18px 8px 46px;
+  background: #f5f0ff;
+  font-size: 0.78em;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #764ba2;
+  border-top: 1px solid #e8e8e8;
+}
+.sq-row-full {
+  display: grid;
+  grid-template-columns: 28px 1fr 180px 180px;
+  gap: 0 10px;
+  padding: 10px 18px;
+  border-top: 1px solid #f0f0f0;
+  align-items: start;
+  font-size: 0.87em;
+}
+.sq-correct   { background: #f9fffb; }
+.sq-incorrect { background: #fffef5; }
+.sq-result-icon { font-size: 1em; padding-top: 1px; }
+.sq-hint-flag { font-size: 0.85em; }
+.sq-text-cell { font-weight: 600; color: #333; line-height: 1.5; }
+.sq-col-ans   { color: #444; }
+.sq-col-correct { }
+.wrong-ans    { color: #c0392b; font-weight: 800; }
+.right-ans    { color: #27ae60; font-weight: 700; }
+.correct-ans  { color: #27ae60; font-weight: 800; }
+.sq-feedback-row {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  gap: 0 10px;
+  padding: 0 18px 10px 18px;
+  border-top: none;
+  background: inherit;
+}
+.sq-feedback {
+  color: #666; font-style: italic; font-size: 0.84em;
+  line-height: 1.5; padding-bottom: 4px;
+}
 
 /* ── Responsive ── */
 @media (max-width: 600px) {

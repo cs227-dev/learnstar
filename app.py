@@ -325,33 +325,118 @@ def admin_student(student_id):
                 .order_by(LearningSession.created_at)
                 .all())
 
-    # Topic breakdown
-    topic_stats = {}
+    # ── Topic breakdown with per-topic trend ──────────────────────────────
+    topic_sessions_map = {}
     for s in sessions:
-        t = topic_stats.setdefault(s.topic, {'correct': 0, 'total': 0, 'sessions': 0})
-        t['correct']  += s.score
-        t['total']    += s.total
-        t['sessions'] += 1
-    for t in topic_stats.values():
-        t['pct'] = round(t['correct'] / t['total'] * 100) if t['total'] else 0
+        topic_sessions_map.setdefault(s.topic, []).append(s)
 
-    # Chart data: last 20 sessions
-    chart_labels = [s.created_at.strftime('%-d %b') for s in sessions[-20:]]
-    chart_scores = [round(s.score / s.total * 100) for s in sessions[-20:]]
-    chart_topics = [s.topic for s in sessions[-20:]]
+    topic_stats = {}
+    for topic, tsessions in topic_sessions_map.items():
+        correct  = sum(s.score for s in tsessions)
+        total    = sum(s.total for s in tsessions)
+        pct      = round(correct / total * 100) if total else 0
+        # trend: difference between first and most recent session for this topic
+        if len(tsessions) >= 2:
+            first_pct = round(tsessions[0].score / tsessions[0].total * 100)
+            last_pct  = round(tsessions[-1].score / tsessions[-1].total * 100)
+            t_trend   = last_pct - first_pct
+        else:
+            t_trend = None
+        topic_stats[topic] = {
+            'correct': correct, 'total': total,
+            'sessions': len(tsessions), 'pct': pct, 'trend': t_trend,
+        }
 
-    # Last 5 sessions with question detail
+    # ── Overall trend: first half vs second half of all sessions ──────────
+    if len(sessions) >= 4:
+        mid         = len(sessions) // 2
+        first_half  = sessions[:mid]
+        second_half = sessions[mid:]
+        avg_first   = round(sum(s.score / s.total for s in first_half)  / len(first_half)  * 100)
+        avg_second  = round(sum(s.score / s.total for s in second_half) / len(second_half) * 100)
+        trend_delta = avg_second - avg_first
+        if trend_delta >= 5:
+            trend = 'improving'
+        elif trend_delta <= -5:
+            trend = 'declining'
+        else:
+            trend = 'stable'
+    else:
+        trend = 'new'
+        trend_delta = 0
+        avg_first = avg_second = 0
+
+    # ── Hint usage stats ──────────────────────────────────────────────────
+    all_sqs      = [sq for s in sessions for sq in s.questions]
+    hint_qs      = [sq for sq in all_sqs if sq.hint_used]
+    no_hint_qs   = [sq for sq in all_sqs if not sq.hint_used]
+    hint_count   = len(hint_qs)
+    hint_rate    = round(hint_count / len(all_sqs) * 100) if all_sqs else 0
+    hint_acc     = round(sum(1 for sq in hint_qs    if sq.is_correct) / hint_count          * 100) if hint_count       else 0
+    no_hint_acc  = round(sum(1 for sq in no_hint_qs if sq.is_correct) / len(no_hint_qs) * 100) if no_hint_qs else 0
+
+    # ── Insights ──────────────────────────────────────────────────────────
+    insights = []
+    if trend == 'improving':
+        insights.append({'type': 'positive',
+            'text': 'Scores are improving — up {}% on average comparing recent sessions to earlier ones.'.format(abs(trend_delta))})
+    elif trend == 'declining':
+        insights.append({'type': 'warning',
+            'text': 'Scores have dropped by {}% on average — may benefit from extra support or review.'.format(abs(trend_delta))})
+    elif trend == 'stable':
+        insights.append({'type': 'neutral',
+            'text': 'Scores are consistent — performing at a steady level across sessions.'})
+
+    weak_topics   = [t for t, s in topic_stats.items() if s['pct'] < 60]
+    strong_topics = [t for t, s in topic_stats.items() if s['pct'] >= 80]
+
+    if weak_topics:
+        insights.append({'type': 'warning',
+            'text': 'Struggling with: {}. These topics score below 60%.'.format(', '.join(weak_topics))})
+    if strong_topics:
+        insights.append({'type': 'positive',
+            'text': 'Performing well in: {}.'.format(', '.join(strong_topics))})
+
+    # Most improved topic (needs >= 2 sessions and >= 10% improvement)
+    most_improved     = None
+    best_improvement  = 9   # threshold
+    for topic, s in topic_stats.items():
+        if s['trend'] is not None and s['trend'] > best_improvement:
+            best_improvement = s['trend']
+            most_improved    = topic
+    if most_improved:
+        insights.append({'type': 'positive',
+            'text': '{} shows the most improvement — up {}% from first to most recent session.'.format(
+                most_improved, best_improvement)})
+
+    if hint_count > 0:
+        if hint_acc >= no_hint_acc:
+            insights.append({'type': 'neutral',
+                'text': 'Hints are helping — {}% accuracy when using a hint vs {}% without.'.format(hint_acc, no_hint_acc)})
+        else:
+            insights.append({'type': 'neutral',
+                'text': 'Uses hints on {}% of questions but accuracy is similar with or without ({}% vs {}%).'.format(
+                    hint_rate, hint_acc, no_hint_acc)})
+
+    # ── Chart data (up to last 30 sessions) ───────────────────────────────
+    chart_sess   = sessions[-30:]
+    chart_labels = [s.created_at.strftime('%-d %b') for s in chart_sess]
+    chart_scores = [round(s.score / s.total * 100)   for s in chart_sess]
+    chart_topics = [s.topic                           for s in chart_sess]
+
+    # ── ALL sessions with full Q&A detail (most recent first) ────────────
     session_details = []
-    for s in sessions[-5:][::-1]:
+    for s in sessions[::-1]:
         qs = []
         for sq in s.questions:
             q = json.loads(sq.question_data)
             qs.append(dict(
-                text=sq.question_data and json.loads(sq.question_data).get('text', ''),
-                user_answer=sq.user_answer,
-                correct_answer=q['answer'],
-                is_correct=sq.is_correct,
-                feedback=q['feedback_incorrect'] if not sq.is_correct else q['feedback_correct'],
+                text          = q.get('text', ''),
+                user_answer   = sq.user_answer,
+                correct_answer= q['answer'],
+                is_correct    = sq.is_correct,
+                hint_used     = sq.hint_used,
+                feedback      = q['feedback_incorrect'] if not sq.is_correct else q['feedback_correct'],
             ))
         session_details.append(dict(session=s, questions=qs))
 
@@ -362,6 +447,10 @@ def admin_student(student_id):
     return render_template('admin/student.html',
         student=student, sessions=sessions,
         topic_stats=topic_stats,
+        trend=trend, trend_delta=trend_delta,
+        insights=insights,
+        hint_count=hint_count, hint_rate=hint_rate,
+        hint_acc=hint_acc, no_hint_acc=no_hint_acc,
         chart_labels=json.dumps(chart_labels),
         chart_scores=json.dumps(chart_scores),
         chart_topics=json.dumps(chart_topics),
