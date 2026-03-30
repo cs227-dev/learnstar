@@ -206,8 +206,11 @@ def session_page(session_id):
         return redirect(url_for('dashboard'))
     if sess.completed:
         return redirect(url_for('results', session_id=session_id))
-    questions = [json.loads(sq.question_data) | {'position': sq.position}
-                 for sq in sess.questions]
+    questions = []
+    for sq in sess.questions:
+        q = json.loads(sq.question_data)
+        q['position'] = sq.position
+        questions.append(q)
     return render_template('session.html', session=sess, questions=questions)
 
 
@@ -251,8 +254,10 @@ def results(session_id):
     questions = []
     for sq in sess.questions:
         q = json.loads(sq.question_data)
-        q.update(position=sq.position, user_answer=sq.user_answer,
-                 is_correct=sq.is_correct, hint_used=sq.hint_used)
+        q['position']    = sq.position
+        q['user_answer'] = sq.user_answer
+        q['is_correct']  = sq.is_correct
+        q['hint_used']   = sq.hint_used
         questions.append(q)
 
     pct = round(sess.score / sess.total * 100)
@@ -367,8 +372,10 @@ def admin_student(student_id):
     )
 
 # ── Boot ──────────────────────────────────────────────────────────────────
+# Must be after all model definitions so create_all() sees every table
+
+with app.app_context():
+    db.create_all()
 
 if __name__ == '__main__':
-    with app.app_context():
-        db.create_all()
     app.run(debug=True)
