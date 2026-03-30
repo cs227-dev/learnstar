@@ -29,6 +29,15 @@
             Q{{ q.position }}
           </span>
           <span class="q-topic-pill">{{ q.topic }}</span>
+          <button type="button" class="btn-hint-icon" onclick="toggleHint({{ q.position }})"
+                  title="Show hint" id="hintbtn{{ q.position }}" aria-label="Show hint">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M15 14c.2-1 .7-1.7 1.5-2.5C17.8 10.2 19 8.7 19 7A7 7 0 0 0 5 7c0 1.7 1.2 3.2 2.5 4.5.8.8 1.3 1.5 1.5 2.5"/>
+              <path d="M9 18h6"/><path d="M10 22h4"/>
+            </svg>
+          </button>
+          <input type="hidden" name="hint_used_{{ q.position }}" id="hint_flag{{ q.position }}" value="0">
         </div>
 
         <!-- Comprehension passage -->
@@ -41,12 +50,8 @@
 
         <div class="q-text">{{ q.text | safe }}</div>
 
-        <!-- Hint -->
-        <div class="hint-row">
-          <button type="button" class="btn-hint" onclick="toggleHint({{ q.position }})">💡 Show Hint</button>
-          <div class="hint-box" id="hint{{ q.position }}" style="display:none">{{ q.hint }}</div>
-          <input type="hidden" name="hint_used_{{ q.position }}" id="hint_flag{{ q.position }}" value="0">
-        </div>
+        <!-- Hint box (no longer inside hint-row) -->
+        <div class="hint-box" id="hint{{ q.position }}" style="display:none">{{ q.hint }}</div>
 
         <!-- Answer area -->
         {% if q.input_type == 'multiple' %}
@@ -83,14 +88,18 @@
 function toggleHint(pos) {
   const box  = document.getElementById('hint' + pos);
   const flag = document.getElementById('hint_flag' + pos);
-  const btn  = box.previousElementSibling;
+  const btn  = document.getElementById('hintbtn' + pos);
   if (box.style.display === 'none') {
     box.style.display = 'block';
     flag.value = '1';
-    btn.textContent = '💡 Hide Hint';
+    btn.classList.add('hint-active');
+    btn.title = 'Hide hint';
+    btn.setAttribute('aria-label', 'Hide hint');
   } else {
     box.style.display = 'none';
-    btn.textContent = '💡 Show Hint';
+    btn.classList.remove('hint-active');
+    btn.title = 'Show hint';
+    btn.setAttribute('aria-label', 'Show hint');
   }
 }
 
